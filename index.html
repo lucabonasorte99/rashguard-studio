@@ -17,7 +17,12 @@ header,#opts{display:flex;gap:6px;align-items:center;padding:6px 8px;background:
 button,select,label.b{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
 button.on{background:#c8102e;border-color:#ff4a62}
 .sep{width:1px;height:26px;background:#444;flex:none}
-main{flex:1;display:flex;min-height:0}
+#work{flex:1;display:flex;min-height:0}
+main{flex:1;display:flex;min-height:0;min-width:0}
+#side{flex:none;width:84px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:4px;background:#1b1d22;border-left:1px solid #333;scrollbar-width:none}
+#tools{display:contents}
+#side button,#side label.b{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;min-height:46px;font-size:11px}
+#side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #draw,#view{position:relative;min-width:0;min-height:0}
 #draw{flex:1}#view{flex:1;border-left:1px solid #333;background:radial-gradient(ellipse at 50% 40%,#9a9a9b 0%,#747476 55%,#48484a 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -41,7 +46,7 @@ input[type=text]{background:#2d3038;color:#eee;border:1px solid #444;border-radi
 .box p{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .card{height:56px;text-shadow:0 1px 3px #000;font-weight:600}
-#layersPanel{position:fixed;right:8px;bottom:60px;width:300px;max-height:50vh;overflow:auto;background:#202228;border:1px solid #444;border-radius:10px;padding:10px;z-index:3}
+#layersPanel{position:fixed;right:92px;bottom:60px;width:300px;max-height:50vh;overflow:auto;background:#202228;border:1px solid #444;border-radius:10px;padding:10px;z-index:3}
 #layersPanel div div{display:flex;gap:4px;margin-top:5px}
 #layersPanel button{padding:4px 9px;min-height:32px}
 #layersPanel .name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
@@ -75,7 +80,9 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   input[type=color]{height:32px}
   #views{flex-wrap:nowrap;overflow-x:auto;left:4px;right:4px;bottom:4px}
   #views button{flex:none}
-  #layersPanel{width:min(300px,94vw)}
+  #layersPanel{width:min(280px,70vw);right:70px}
+  #side{width:62px}
+  #side button,#side label.b{min-height:46px;font-size:10px;padding:4px 1px}
 }
 @media print{
   @page{size:A4;margin:10mm}
@@ -108,12 +115,6 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <button id="produceBtn">Produzione</button>
 </header>
 <div id="opts">
-  <span id="tools"></span>
-  <button id="textBtn">Scritta</button>
-  <label class="b">Logo<input id="logo" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" hidden></label>
-  <button id="catalogBtn">Gradienti e grafiche</button>
-  <button id="layersBtn">Livelli</button>
-  <span class="sep"></span>
   <label>Colore<input type="color" id="color" value="#c8102e"></label>
   <span id="swatches"></span>
   <label>Spessore<input type="range" id="width" min="0.1" max="8" step="0.1" value="1.2"><span id="wv"></span></label>
@@ -131,10 +132,19 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <label>Rotazione<input type="range" id="rot" min="-180" max="180" step="5"></label>
   <button id="center">Centra</button>
 </div>
+<div id="work">
 <main>
   <div id="draw"><canvas id="c2"></canvas></div>
   <div id="view"><canvas id="c3"></canvas><div id="views"></div></div>
 </main>
+<nav id="side" aria-label="Strumenti">
+  <span id="tools"></span>
+  <button id="textBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Scritta</span></button>
+  <label class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-3 4 4"/></svg><span>Logo</span><input id="logo" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" hidden></label>
+  <button id="catalogBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-3s.500-2 2-2H18a3 3 0 0 0 3-3c0-6-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/></svg><span>Gradienti</span></button>
+  <button id="layersBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg><span>Livelli</span></button>
+</nav>
+</div>
 <div id="sheet" hidden>
   <p><a download="rashguard-viste.png">Scarica immagine</a><button id="closeSheet">Chiudi</button></p>
   <img alt="Viste della rashguard">

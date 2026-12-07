@@ -3,6 +3,15 @@ const $ = id => document.getElementById(id);
 const PANELS = { front: 'Davanti', back: 'Dietro', sleeveR: 'Manica destra', sleeveL: 'Manica sinistra' };
 const TOOLS = { pen: 'Matita', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
 const KEY = 'rashguard-studio-v1';
+const ICONS = {
+  pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
+  line: '<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
+  poly: '<path d="M12 3l9 7-4 11H7L3 10z"/>',
+  rect: '<rect x="3" y="6" width="18" height="12"/>',
+  ellipse: '<ellipse cx="12" cy="12" rx="9" ry="7"/>',
+  select: '<path d="M5 3l14 8-6 2-3 6z"/>',
+  erase: '<path d="M4 15l9-10 7 7-7 8H9zM9 10l7 7M13 20h8"/>'
+};
 
 const fresh = () => ({ version: 1, sleeve: 'short', base: { front: '#222326', back: '#222326', sleeveR: '#222326', sleeveL: '#222326' }, shapes: { front: [], back: [], sleeveR: [], sleeveL: [] } });
 const valid = d => d && d.version === 1 && Object.keys(PANELS).every(k => d.shapes && Array.isArray(d.shapes[k]));
@@ -322,7 +331,9 @@ function buttons(box, entries, current, pick) {
   box.innerHTML = '';
   for (const [k, name] of Object.entries(entries)) {
     const b = document.createElement('button');
-    b.textContent = name; b.className = k === current ? 'on' : '';
+    if (ICONS[k]) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${name}</span>`;
+    else b.textContent = name;
+    b.className = k === current ? 'on' : '';
     b.onclick = () => pick(k); box.append(b, ' ');
   }
 }
