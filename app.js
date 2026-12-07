@@ -245,7 +245,7 @@ function hit(p) {
 
 // ---------- puntatore: penna/dito disegnano, due dita spostano e zoomano ----------
 const touches = new Map();
-let penSeen = false, drag = null, activeId = null;
+let penSeen = false, drag = null, activeId = null, penId = null;
 const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const world = e => {
   const [x, y] = local(e);
@@ -256,7 +256,13 @@ const world = e => {
 
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
-  if (e.pointerType === 'pen') penSeen = true;
+  // mentre la penna tocca lo schermo, il palmo e le dita vengono ignorati
+  if (e.pointerType === 'pen') {
+    penSeen = true; penId = e.pointerId;
+    // un tocco del palmo arrivato prima non deve lasciare segni
+    if (activeId !== null && touches.has(activeId)) { if (tool !== 'poly') draft = null; drag = null; activeId = null; }
+    touches.clear();
+  } else if (e.pointerType === 'touch' && penId !== null) return;
   if (e.pointerType === 'touch') {
     touches.set(e.pointerId, local(e));
     if (touches.size > 1) { if (tool !== 'poly') draft = null; drag = null; activeId = null; refresh(); return; }
@@ -313,6 +319,7 @@ cv.addEventListener('pointermove', e => {
   refresh();
 });
 function up(e) {
+  if (e.pointerId === penId) penId = null;
   touches.delete(e.pointerId);
   if (e.pointerId !== activeId) return;
   activeId = null;
