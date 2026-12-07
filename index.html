@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rashguard Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#202228">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#15161a;color:#eee;user-select:none}
@@ -76,6 +80,7 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 </head>
 <body>
 <header>
+  <button id="installBtn" class="on" hidden>Installa app</button>
   <select id="sleeve"><option value="short">Maniche corte</option><option value="long">Maniche lunghe</option></select>
   <span class="sep"></span>
   <span id="panels"></span>
@@ -157,5 +162,6 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 <script src="app.js"></script>
 <script src="extra.js"></script>
 <script src="export.js"></script>
+<script src="install.js"></script>
 </body>
 </html>
