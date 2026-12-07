@@ -1,6 +1,6 @@
 // Prima la rete, così gli aggiornamenti arrivano subito; senza internet usa la copia salvata.
-const CACHE = 'rashguard-v6';
-const SCRIPTS = ['model', 'view3d', 'sizes', 'app', 'extra', 'export', 'install', 'layout'].map(n => n + '.js?v=6');
+const CACHE = 'rashguard-v7';
+const SCRIPTS = ['model', 'view3d', 'sizes', 'app', 'extra', 'export', 'install', 'layout'].map(n => n + '.js?v=7');
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...SCRIPTS];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request, { cache: 'no-cache' }).then(r => {
+    fetch(e.request, { cache: e.request.mode === 'navigate' ? 'reload' : 'no-cache' }).then(r => {
       if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
       return r;
     }).catch(() => caches.match(e.request).then(hit => hit || caches.match(e.request, { ignoreSearch: true })))

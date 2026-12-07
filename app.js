@@ -1,3 +1,9 @@
+// Se il dispositivo ha aperto una pagina vecchia con il codice nuovo, scarica la pagina aggiornata (una volta sola).
+if (!document.getElementById('side') || !document.getElementById('backM')) {
+  let done = false;
+  try { done = sessionStorage.getItem('rs-update'); sessionStorage.setItem('rs-update', '1'); } catch (e) { done = true; }
+  if (!done) location.replace(location.pathname + '?aggiorna=' + Date.now());
+}
 // Disegno vettoriale sui pannelli. Tutte le coordinate sono in cm.
 const $ = id => document.getElementById(id);
 const PANELS = { front: 'Davanti', back: 'Dietro', sleeveR: 'Manica destra', sleeveL: 'Manica sinistra' };
