@@ -12,14 +12,24 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#15161a;color:#eee;user-select:none}
 body{display:flex;flex-direction:column}
-header,#opts{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#202228;flex-wrap:wrap;flex:none;white-space:nowrap}
-#opts{background:#1b1d22;border-top:1px solid #333}
+header,#opts,.bar{display:flex;gap:6px;align-items:center;padding:5px 6px;background:#202228;flex:none;white-space:nowrap}
+#opts,.bar{background:#1b1d22;border-top:1px solid #333;overflow-x:auto;scrollbar-width:none}
+#opts>*,.bar>*,.strip>*,header>button,#modes{flex:none}
+.strip{flex:1;min-width:0;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.ico{font-size:20px!important;padding:4px 12px!important}
+#modes{display:flex}
+#modes button{border-radius:0}
+#modes button:first-child{border-radius:8px 0 0 8px}
+#modes button:last-child{border-radius:0 8px 8px 0}
+#menu{position:fixed;right:6px;top:52px;z-index:3;display:flex;flex-direction:column;gap:6px;padding:8px;background:#202228;border:1px solid #555;border-radius:10px;box-shadow:0 8px 24px #000a;max-height:80vh;overflow:auto}
+#menu button,#menu label.b{justify-content:flex-start;text-align:left;min-height:44px}
+body[data-mode=draw] #view,body[data-mode="3d"] #draw{display:none}
 button,select,label.b{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
 button.on{background:#c8102e;border-color:#ff4a62}
 .sep{width:1px;height:26px;background:#444;flex:none}
 #work{flex:1;display:flex;min-height:0}
 main{flex:1;display:flex;min-height:0;min-width:0}
-#side{flex:none;width:84px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:4px;background:#1b1d22;border-left:1px solid #333;scrollbar-width:none}
+#side{flex:none;width:84px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:4px;background:#1b1d22;border-right:1px solid #333;scrollbar-width:none}
 #tools{display:contents}
 #side button,#side label.b{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;min-height:46px;font-size:11px}
 #side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -46,7 +56,7 @@ input[type=text]{background:#2d3038;color:#eee;border:1px solid #444;border-radi
 .box p{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .card{height:56px;text-shadow:0 1px 3px #000;font-weight:600}
-#layersPanel{position:fixed;right:92px;bottom:60px;width:300px;max-height:50vh;overflow:auto;background:#202228;border:1px solid #444;border-radius:10px;padding:10px;z-index:3}
+#layersPanel{position:fixed;left:92px;bottom:60px;width:300px;max-height:50vh;overflow:auto;background:#202228;border:1px solid #444;border-radius:10px;padding:10px;z-index:3}
 #layersPanel div div{display:flex;gap:4px;margin-top:5px}
 #layersPanel button{padding:4px 9px;min-height:32px}
 #layersPanel .name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
@@ -71,18 +81,32 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 .colours{display:flex;flex-wrap:wrap;gap:12px}
 .colours span{display:block;width:90px;height:44px;border:1px solid #999}
 .colours b,.colours small{display:block}
-/* telefono: barre su una riga che scorre, più spazio al disegno */
+/* verticale: i pannelli su una riga intera, il resto sotto, niente comandi tagliati */
+@media (max-width:900px) and (min-height:501px){
+  header{flex-wrap:wrap;gap:5px}
+  header .strip{display:contents}
+  header .sep{display:none}
+  #panels{flex-basis:100%;overflow-x:auto;scrollbar-width:none}
+  #modes{margin-left:auto}
+}
+/* telefono: tutto più compatto, comandi principali su due righe */
 @media (max-width:700px),(max-height:500px){
-  header,#opts,.bar{flex-wrap:nowrap;overflow-x:auto;padding:4px;gap:4px;scrollbar-width:none}
-  header>*,#opts>*,.bar>*{flex:none}
-  #opts .sw{width:28px}
-  button,select,label.b{padding:5px 9px;font-size:13px;min-height:34px}
-  input[type=color]{height:32px}
-  #views{flex-wrap:nowrap;overflow-x:auto;left:4px;right:4px;bottom:4px}
+  header{gap:4px;padding:4px}
+  #opts,.bar{padding:3px 4px;gap:4px}
+  #opts .sw{width:28px;height:28px;min-height:28px}
+  button,select,label.b{padding:4px 9px;font-size:13px;min-height:34px}
+  #modes{margin-left:auto}
+  input[type=color]{height:30px;width:34px}
+  #menu{top:auto;bottom:8px}
+  #views{flex-wrap:nowrap;overflow-x:auto;left:4px;right:4px;bottom:4px;scrollbar-width:none}
   #views button{flex:none}
-  #layersPanel{width:min(280px,70vw);right:70px}
-  #side{width:62px}
-  #side button,#side label.b{min-height:46px;font-size:10px;padding:4px 1px}
+  #layersPanel{width:min(280px,72vw);left:62px}
+  #side{width:56px;gap:3px;padding:3px}
+  #side button,#side label.b{min-height:44px;font-size:9px;padding:3px 0}
+}
+@media (max-height:500px){
+  #side{width:104px;display:grid;grid-template-columns:1fr 1fr;align-content:start}
+  #layersPanel{left:110px}
 }
 @media print{
   @page{size:A4;margin:10mm}
@@ -98,22 +122,26 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 </head>
 <body>
 <header>
-  <button id="installBtn" class="on" hidden>Installa app</button>
-  <select id="sleeve"><option value="short">Maniche corte</option><option value="long">Maniche lunghe</option></select>
-  <span class="sep"></span>
-  <span id="panels"></span>
-  <span class="sep"></span>
-  <button id="undo">Annulla</button><button id="redo">Ripeti</button>
-  <span class="sep"></span>
-  <button id="save">Salva progetto</button>
-  <label class="b">Apri<input id="open" type="file" accept=".json" hidden></label>
-  <button id="svg">Esporta SVG pannello</button>
-  <button id="sheetBtn">Scheda viste</button>
-  <span class="sep"></span>
-  <select id="sizeSelect" aria-label="Taglia"></select>
-  <button id="tableBtn">Tabella taglie</button>
-  <button id="produceBtn">Produzione</button>
+  <div class="strip">
+    <span id="panels"></span>
+    <span class="sep"></span>
+    <select id="sleeve" aria-label="Maniche"><option value="short">Maniche corte</option><option value="long">Maniche lunghe</option></select>
+    <select id="sizeSelect" aria-label="Taglia"></select>
+  </div>
+  <button id="undo" class="ico" title="Annulla" aria-label="Annulla">↶</button>
+  <button id="redo" class="ico" title="Ripeti" aria-label="Ripeti">↷</button>
+  <span id="modes"><button data-mode="draw">Disegno</button><button data-mode="3d">3D</button><button data-mode="split">Insieme</button></span>
+  <button id="menuBtn">☰ Menu</button>
 </header>
+<nav id="menu" hidden>
+  <button id="installBtn" class="on" hidden>Installa app</button>
+  <button id="save">Salva progetto</button>
+  <label class="b">Apri progetto<input id="open" type="file" accept=".json" hidden></label>
+  <button id="tableBtn">Tabella taglie</button>
+  <button id="sheetBtn">Scheda viste</button>
+  <button id="produceBtn">Produzione</button>
+  <button id="svg">Esporta SVG pannello</button>
+</nav>
 <div id="opts">
   <label>Colore<input type="color" id="color" value="#c8102e"></label>
   <span id="swatches"></span>
@@ -133,10 +161,6 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <button id="center">Centra</button>
 </div>
 <div id="work">
-<main>
-  <div id="draw"><canvas id="c2"></canvas></div>
-  <div id="view"><canvas id="c3"></canvas><div id="views"></div></div>
-</main>
 <nav id="side" aria-label="Strumenti">
   <span id="tools"></span>
   <button id="textBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Scritta</span></button>
@@ -144,6 +168,10 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <button id="catalogBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-3s.500-2 2-2H18a3 3 0 0 0 3-3c0-6-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/></svg><span>Gradienti</span></button>
   <button id="layersBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg><span>Livelli</span></button>
 </nav>
+<main>
+  <div id="draw"><canvas id="c2"></canvas></div>
+  <div id="view"><canvas id="c3"></canvas><div id="views"></div></div>
+</main>
 </div>
 <div id="sheet" hidden>
   <p><a download="rashguard-viste.png">Scarica immagine</a><button id="closeSheet">Chiudi</button></p>
@@ -184,5 +212,6 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 <script src="extra.js"></script>
 <script src="export.js"></script>
 <script src="install.js"></script>
+<script src="layout.js"></script>
 </body>
 </html>

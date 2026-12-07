@@ -119,6 +119,7 @@ function View3D(canvas) {
   const draw = this.draw = (size) => {
     const r = canvas.getBoundingClientRect(), d = Math.min(3, (window.devicePixelRatio || 1) * 1.6);
     const [w, h] = size || [Math.round(r.width * d), Math.round(r.height * d)];
+    if (!w || !h) return; // vista nascosta
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const U = n => gl.getUniformLocation(pr, n);

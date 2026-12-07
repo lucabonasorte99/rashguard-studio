@@ -191,6 +191,7 @@ function refresh(all) {
 }
 function fit() {
   const r = cv.getBoundingClientRect(), b = boxOf(panel);
+  if (r.width < 40 || r.height < 70) return; // area di disegno nascosta
   cam.s = Math.min((r.width - 30) / b[2], (r.height - 60) / b[3]);
   cam.x = r.width / 2 - (b[0] + b[2] / 2) * cam.s;
   cam.y = r.height / 2 - (b[1] + b[3] / 2) * cam.s + 12;
