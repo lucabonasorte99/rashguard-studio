@@ -89,6 +89,7 @@ function syncSizes() {
   select.value = currentSize();
 }
 
+document.getElementById('backM').onclick = () => { doc.size = BASE; store(); sync(); fit(); };
 document.getElementById('sizeSelect').onchange = e => {
   if (draft) commit();
   doc.size = e.target.value; sel = null; store(); sync(); fit();

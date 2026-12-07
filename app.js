@@ -332,7 +332,7 @@ function buttons(box, entries, current, pick) {
   box.innerHTML = '';
   for (const [k, name] of Object.entries(entries)) {
     const b = document.createElement('button');
-    if (ICONS[k]) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${name}</span>`;
+    if (ICONS[k]) b.innerHTML = `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${name}</span>`;
     else b.textContent = name;
     b.className = k === current ? 'on' : '';
     b.onclick = () => pick(k); box.append(b, ' ');
@@ -343,6 +343,7 @@ function sync() {
   buttons($('tools'), TOOLS, tool, k => { if (draft) commit(); tool = k; sel = null; sync(); });
   $('sleeve').value = doc.sleeve; $('base').value = doc.base[panel];
   useSize(); syncSizes();
+  $('backM').hidden = currentSize() === BASE;
   meshes(); refresh(true);
 }
 const label = () => $('wv').textContent = (+$('width').value).toFixed(1) + ' cm';
