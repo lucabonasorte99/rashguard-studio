@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rashguard Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#15161a;color:#eee;user-select:none}
+body{display:flex;flex-direction:column}
+header,#opts{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#202228;flex-wrap:wrap;flex:none;white-space:nowrap}
+#opts{background:#1b1d22;border-top:1px solid #333}
+button,select,label.b{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
+button.on{background:#c8102e;border-color:#ff4a62}
+.sep{width:1px;height:26px;background:#444;flex:none}
+main{flex:1;display:flex;min-height:0}
+#draw,#view{position:relative;min-width:0;min-height:0}
+#draw{flex:1}#view{flex:1;border-left:1px solid #333;background:radial-gradient(ellipse at 50% 40%,#9a9a9b 0%,#747476 55%,#48484a 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#views{position:absolute;left:8px;bottom:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap}
+#views button{padding:5px 9px;min-height:32px;font-size:12px}
+input[type=color]{width:40px;height:38px;border:0;background:none}
+input[type=range]{width:110px}
+.sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;flex:none}
+label{font-size:13px;display:flex;gap:5px;align-items:center}
+@media(orientation:portrait){main{flex-direction:column}#view{border-left:0;border-top:1px solid #333}}
+#sheet{position:fixed;inset:0;background:#111e;display:flex;flex-direction:column;gap:10px;padding:10px;z-index:5}
+#sheet[hidden]{display:none}
+#sheet p{display:flex;gap:10px;justify-content:center;align-items:center}
+#sheet a{color:#fff;background:#c8102e;padding:9px 14px;border-radius:8px;text-decoration:none;font-size:14px}
+#sheet img{flex:1;min-height:0;object-fit:contain;width:100%}
+[hidden]{display:none!important}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#1b1d22;align-items:center}
+input[type=text]{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font-size:15px}
+.over{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:4}
+.box{background:#202228;border-radius:12px;padding:16px;width:min(720px,94vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.box p{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.card{height:56px;text-shadow:0 1px 3px #000;font-weight:600}
+#layersPanel{position:fixed;right:8px;bottom:60px;width:300px;max-height:50vh;overflow:auto;background:#202228;border:1px solid #444;border-radius:10px;padding:10px;z-index:3}
+#layersPanel div div{display:flex;gap:4px;margin-top:5px}
+#layersPanel button{padding:4px 9px;min-height:32px}
+#layersPanel .name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.box.wide{width:min(1100px,96vw)}
+.scroll{overflow:auto}
+table{border-collapse:collapse;font-size:12px}
+th,td{padding:3px;text-align:center;white-space:nowrap}
+td input{width:72px;background:#2d3038;color:#eee;border:1px solid #444;border-radius:6px;padding:7px 4px;font-size:14px}
+#qty input{width:62px;margin-left:5px;background:#2d3038;color:#eee;border:1px solid #444;border-radius:6px;padding:7px}
+textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font-size:14px}
+#tech{position:fixed;inset:0;overflow:auto;background:#555;z-index:6;user-select:text}
+#tech .noprint{display:flex;gap:8px;justify-content:center;padding:10px}
+#techPage{background:#fff;color:#111;width:min(900px,96vw);margin:0 auto 20px;padding:32px;font-size:13px}
+#techPage h2{font-size:15px;margin:20px 0 8px;border-bottom:2px solid #c8102e}
+#techPage p{margin:4px 0}
+#techPage img{max-width:100%}
+#techPage table{width:100%;font-size:11px}
+#techPage th,#techPage td{border:1px solid #bbb;white-space:normal}
+.warn{color:#c8102e;font-weight:700}
+.flats{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.flats img{height:260px;width:100%;object-fit:contain;background:#ddd}
+.colours{display:flex;flex-wrap:wrap;gap:12px}
+.colours span{display:block;width:90px;height:44px;border:1px solid #999}
+.colours b,.colours small{display:block}
+@media print{
+  @page{size:A4;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{height:auto;overflow:visible;display:block;background:#fff}
+  body>:not(#tech){display:none!important}
+  #tech{position:static;overflow:visible;background:#fff}
+  .noprint{display:none!important}
+  #techPage{width:auto;margin:0;padding:0}
+  figure,tr,img{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <select id="sleeve"><option value="short">Maniche corte</option><option value="long">Maniche lunghe</option></select>
+  <span class="sep"></span>
+  <span id="panels"></span>
+  <span class="sep"></span>
+  <button id="undo">Annulla</button><button id="redo">Ripeti</button>
+  <span class="sep"></span>
+  <button id="save">Salva progetto</button>
+  <label class="b">Apri<input id="open" type="file" accept=".json" hidden></label>
+  <button id="svg">Esporta SVG pannello</button>
+  <button id="sheetBtn">Scheda viste</button>
+  <span class="sep"></span>
+  <select id="sizeSelect" aria-label="Taglia"></select>
+  <button id="tableBtn">Tabella taglie</button>
+  <button id="produceBtn">Produzione</button>
+</header>
+<div id="opts">
+  <span id="tools"></span>
+  <button id="textBtn">Scritta</button>
+  <label class="b">Logo<input id="logo" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" hidden></label>
+  <button id="catalogBtn">Gradienti e grafiche</button>
+  <button id="layersBtn">Livelli</button>
+  <span class="sep"></span>
+  <label>Colore<input type="color" id="color" value="#c8102e"></label>
+  <span id="swatches"></span>
+  <label>Spessore<input type="range" id="width" min="0.1" max="8" step="0.1" value="1.2"><span id="wv"></span></label>
+  <label><input type="checkbox" id="taper" checked>Punte affilate</label>
+  <label><input type="checkbox" id="fill">Riempi</label>
+  <label><input type="checkbox" id="mirror">Specchio</label>
+  <span class="sep"></span>
+  <label>Tessuto<input type="color" id="base" value="#222326"></label>
+  <label title="L'elemento selezionato resta uguale in tutte le taglie"><input type="checkbox" id="fixed">Misura fissa</label>
+  <button id="dup">Duplica</button><button id="front">In primo piano</button><button id="del">Elimina</button>
+</div>
+<div id="propsBar" class="bar" hidden>
+  <span id="textProps"><input type="text" id="txt" aria-label="Testo"> <select id="font" aria-label="Carattere"></select></span>
+  <label>Dimensione<input type="range" id="size" min="1" max="50" step="0.5"><span id="sizeValue"></span></label>
+  <label>Rotazione<input type="range" id="rot" min="-180" max="180" step="5"></label>
+  <button id="center">Centra</button>
+</div>
+<main>
+  <div id="draw"><canvas id="c2"></canvas></div>
+  <div id="view"><canvas id="c3"></canvas><div id="views"></div></div>
+</main>
+<div id="sheet" hidden>
+  <p><a download="rashguard-viste.png">Scarica immagine</a><button id="closeSheet">Chiudi</button></p>
+  <img alt="Viste della rashguard">
+</div>
+<div id="catalog" class="over" hidden><div class="box">
+  <p><label><input type="checkbox" id="allPanels" checked>Su tutta la maglia</label><button id="closeCatalog">Chiudi</button></p>
+  <h3>Gradienti</h3>
+  <p><label>Direzione<input type="range" id="angle" min="0" max="180" step="15" value="90"></label>
+     <label>Tuoi colori<input type="color" id="g1" value="#c8102e"><input type="color" id="g2" value="#111113"></label>
+     <button id="customGrad">Applica i miei</button><button id="noGrad">Togli gradiente</button></p>
+  <div id="gradients" class="cards"></div>
+  <h3>Grafiche (usano il colore scelto)</h3>
+  <div id="graphics" class="cards"></div>
+</div></div>
+<div id="sizes" class="over" hidden><div class="box wide">
+  <p><b>Tabella taglie (cm) · valori provvisori</b><button id="closeSizes">Chiudi</button></p>
+  <p>"½" è la misura da piatto, da un lato all'altro. Le maniche si misurano dallo scollo.</p>
+  <div class="scroll"><table id="sizeGrid"></table></div>
+</div></div>
+<div id="produce" class="over" hidden><div class="box">
+  <p><b>Produzione</b><button id="closeProduce">Chiudi</button></p>
+  <p><input type="text" id="pName" placeholder="Nome del progetto" aria-label="Nome del progetto"><input type="text" id="pClient" placeholder="Cliente o squadra" aria-label="Cliente"></p>
+  <p>Pezzi per taglia (se vuoto, i file escono per tutte le taglie)</p>
+  <p id="qty"></p>
+  <textarea id="pNotes" rows="4" aria-label="Note di produzione"></textarea>
+  <p><button id="techBtn">Scheda tecnica (PDF)</button><button id="zipBtn">File di stampa (ZIP)</button></p>
+</div></div>
+<div id="tech" hidden>
+  <p class="noprint"><button id="printTech">Stampa o salva in PDF</button><button id="closeTech">Chiudi</button></p>
+  <div id="techPage"></div>
+</div>
+<aside id="layersPanel" hidden><b>Livelli</b><div id="layerList"></div></aside>
+<script src="model.js"></script>
+<script src="view3d.js"></script>
+<script src="sizes.js"></script>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+<script src="export.js"></script>
+</body>
+</html>
