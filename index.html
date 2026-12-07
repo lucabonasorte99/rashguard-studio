@@ -66,6 +66,17 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 .colours{display:flex;flex-wrap:wrap;gap:12px}
 .colours span{display:block;width:90px;height:44px;border:1px solid #999}
 .colours b,.colours small{display:block}
+/* telefono: barre su una riga che scorre, più spazio al disegno */
+@media (max-width:700px),(max-height:500px){
+  header,#opts,.bar{flex-wrap:nowrap;overflow-x:auto;padding:4px;gap:4px;scrollbar-width:none}
+  header>*,#opts>*,.bar>*{flex:none}
+  #opts .sw{width:28px}
+  button,select,label.b{padding:5px 9px;font-size:13px;min-height:34px}
+  input[type=color]{height:32px}
+  #views{flex-wrap:nowrap;overflow-x:auto;left:4px;right:4px;bottom:4px}
+  #views button{flex:none}
+  #layersPanel{width:min(300px,94vw)}
+}
 @media print{
   @page{size:A4;margin:10mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}

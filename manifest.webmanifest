@@ -3,7 +3,6 @@
  "short_name": "Rashguard",
  "description": "Disegna rashguard per BJJ e MMA",
  "lang": "it",
- "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
