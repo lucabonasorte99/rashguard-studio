@@ -7,9 +7,11 @@ if (!document.getElementById('side') || !document.getElementById('kind')) {
 // Disegno vettoriale sui pannelli. Tutte le coordinate sono in cm.
 const $ = id => document.getElementById(id);
 const PANELS = { front: 'Davanti', back: 'Dietro', sleeveR: 'Manica destra', sleeveL: 'Manica sinistra' };
-const TOOLS = { pen: 'Matita', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
+const TOOLS = { pen: 'Matita', brush: 'Pennellata', speed: 'Scia', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
 const KEY = 'rashguard-studio-v1';
 const ICONS = {
+  brush: '<path d="M20 4l-9 9M11 13c-3-1-5 1-5 3s-1 3-3 4c4 1 10 0 8-7z"/>',
+  speed: '<path d="M3 7h14M6 12h15M3 17h11"/>',
   pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
   line: '<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
   poly: '<path d="M12 3l9 7-4 11H7L3 10z"/>',
@@ -345,7 +347,15 @@ function buttons(box, entries, current, pick) {
 }
 function sync() {
   buttons($('panels'), PANELS, panel, k => { if (draft) commit(); panel = k; sel = null; sync(); fit(); });
-  buttons($('tools'), TOOLS, tool, k => { if (draft) commit(); tool = k; sel = null; sync(); });
+  // "Pennellata" e "Scia" sono la matita con il tratto già impostato
+  const shown = tool === 'pen' && TOOLS[$('kind').value] ? $('kind').value : tool;
+  buttons($('tools'), TOOLS, shown, k => {
+    if (draft) commit();
+    sel = null;
+    if (k === 'brush' || k === 'speed') { $('kind').value = k; $('fade').checked = true; $('width').value = 5; tool = 'pen'; }
+    else { if (k === 'pen') { $('kind').value = 'both'; $('fade').checked = false; $('width').value = 1.2; } tool = k; }
+    label(); sync();
+  });
   $('sleeve').value = doc.sleeve; $('base').value = doc.base[panel];
   useSize(); syncSizes();
   $('backM').hidden = currentSize() === BASE;
@@ -360,7 +370,7 @@ $('width').oninput = label;
 $('width').onchange = () => edit(s => s.width = +$('width').value);
 $('color').onchange = () => edit(s => { s.color = $('color').value; delete s.grad; });
 $('fill').onchange = () => edit(s => s.fill = $('fill').checked);
-$('kind').onchange = () => edit(s => { if (!s.closed && !s.type) { s.kind = $('kind').value; s.taper = false; s.seed = s.seed || 7; } });
+$('kind').onchange = () => !sel ? sync() : edit(s => { if (!s.closed && !s.type) { s.kind = $('kind').value; s.taper = false; s.seed = s.seed || 7; } });
 $('fade').onchange = () => edit(s => { if (!s.closed && !s.type) s.fade = $('fade').checked; });
 for (const c of ['#c8102e', '#7a0a1b', '#ffffff', '#000000', '#222326', '#1d4ed8', '#6b21a8', '#92400e', '#f2c200', '#15803d']) {
   const b = document.createElement('button');
