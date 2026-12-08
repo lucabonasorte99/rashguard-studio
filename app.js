@@ -7,12 +7,13 @@ if (!document.getElementById('side') || !document.getElementById('kind')) {
 // Disegno vettoriale sui pannelli. Tutte le coordinate sono in cm.
 const $ = id => document.getElementById(id);
 const PANELS = { front: 'Davanti', back: 'Dietro', sleeveR: 'Manica destra', sleeveL: 'Manica sinistra' };
-const TOOLS = { pen: 'Matita', brush: 'Pennellata', speed: 'Scia', cut: 'Taglio 45°', fade: 'Dissolvenza', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
+const TOOLS = { pen: 'Matita', brush: 'Pennellata', speed: 'Scia', stripes: 'Strisce', cut: 'Taglio 45°', fade: 'Dissolvenza', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
 const KEY = 'rashguard-studio-v1';
 const ICONS = {
   cut: '<path d="M3 15l5-6h13l-5 6z"/>',
   fade: '<path d="M3 8h5M3 12h5M3 16h5M10 8h4M10 12h4M10 16h4M17 8h1M17 12h1M17 16h1M21 12h0"/>',
   brush: '<path d="M20 4l-9 9M11 13c-3-1-5 1-5 3s-1 3-3 4c4 1 10 0 8-7z"/>',
+  stripes: '<path d="M3 17 15 5M7 20 21 6M4 11l6-6M14 20l6-6"/>',
   speed: '<path d="M3 7h14M6 12h15M3 17h11"/>',
   pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
   line: '<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
@@ -76,6 +77,7 @@ function simplify(p, tol) {
 }
 const style = sh => {
   const closed = sh.closed;
+  if (!closed && strokeKind(sh) === 'stripes') return strokeOutline(sh).map(l => ({ d: l.d, fill: l.color, color: l.color, stroke: null }));
   if (!closed && strokeKind(sh) !== 'plain') return { d: strokeOutline(sh), fill: sh.color, stroke: null };
   return { d: pathD(sh.pts, closed), fill: closed && sh.fill ? sh.color : null, stroke: closed && sh.fill ? null : sh.color, width: sh.width };
 };
@@ -83,15 +85,17 @@ function paint(ctx, sh) {
   if (sh.hidden) return;
   if (sh.type) return paintObject(ctx, sh);
   if (sh.pts.length < 2) return;
-  const s = style(sh), p = new Path2D(s.d);
-  if (sh.grad) { const g = canvasGrad(ctx, sh.grad, bounds(sh.pts)); if (s.fill) s.fill = g; if (s.stroke) s.stroke = g; }
-  if (sh.fade && !sh.closed) {
-    const g = ctx.createLinearGradient(...fadeLine(sh));
-    FADE.forEach(([at, alpha]) => g.addColorStop(at, sh.color + Math.round(alpha * 255).toString(16).padStart(2, '0')));
-    if (s.fill) s.fill = g; if (s.stroke) s.stroke = g;
+  for (const s of [style(sh)].flat()) {
+    const p = new Path2D(s.d);
+    if (sh.grad) { const g = canvasGrad(ctx, sh.grad, bounds(sh.pts)); if (s.fill) s.fill = g; if (s.stroke) s.stroke = g; }
+    if (sh.fade && !sh.closed) {
+      const g = ctx.createLinearGradient(...fadeLine(sh));
+      FADE.forEach(([at, alpha]) => g.addColorStop(at, (s.color || sh.color) + Math.round(alpha * 255).toString(16).padStart(2, '0')));
+      if (s.fill) s.fill = g; if (s.stroke) s.stroke = g;
+    }
+    if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(p); }
+    if (s.stroke) { ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(p); }
   }
-  if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(p); }
-  if (s.stroke) { ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(p); }
 }
 
 // ---------- pannelli ----------
@@ -349,13 +353,15 @@ function buttons(box, entries, current, pick) {
 function sync() {
   buttons($('panels'), PANELS, panel, k => { if (draft) commit(); panel = k; sel = null; sync(); fit(); });
   // "Pennellata" e "Scia" sono la matita con il tratto già impostato
-  const shown = tool === 'pen' && TOOLS[$('kind').value] ? $('kind').value : tool;
+  const shown = tool === 'line' && $('kind').value === 'stripes' ? 'stripes'
+    : tool === 'pen' && TOOLS[$('kind').value] ? $('kind').value : tool;
   buttons($('tools'), TOOLS, shown, k => {
     if (k === 'fade') { $('fade').checked = !$('fade').checked; $('fade').onchange(); return sync(); }
     if (draft) commit();
     sel = null;
     if (k === 'brush' || k === 'speed' || k === 'cut') { $('kind').value = k; $('fade').checked = true; $('width').value = 5; tool = 'pen'; }
-    else { if (k === 'pen') { $('kind').value = 'both'; $('fade').checked = false; $('width').value = 1.2; } tool = k; }
+    else if (k === 'stripes') { $('kind').value = k; $('fade').checked = false; $('width').value = 12; tool = 'line'; }
+    else { if (k === 'line' && $('kind').value === 'stripes') { $('kind').value = 'both'; $('width').value = 1.2; } if (k === 'pen') { $('kind').value = 'both'; $('fade').checked = false; $('width').value = 1.2; } tool = k; }
     label(); sync();
   });
   $('tools').querySelectorAll('button')[Object.keys(TOOLS).indexOf('fade')].className = $('fade').checked ? 'on' : '';
@@ -420,14 +426,15 @@ function toSVG(k, bleed = 0) {
       if (s.type === 'image') return `<image ${t} x="${f(-w / 2)}" y="${f(-h / 2)}" width="${f(w)}" height="${f(h)}" href="${esc(s.src)}"/>`;
       return `<text ${t} font-family="${esc(s.font)}" font-weight="bold" font-size="${+s.size}" text-anchor="middle" dominant-baseline="central" fill="${esc(s.color)}">${esc(s.text)}</text>`;
     }
-    const st = style(s);
+    return [style(s)].flat().map(st => {
     if (s.grad) { const u = gradient(s.grad, bounds(s.pts)); if (st.fill) st.fill = u; if (st.stroke) st.stroke = u; }
     if (s.fade && !s.closed) {
       const [x1, y1, x2, y2] = fadeLine(s), id = 'g' + defs.length;
-      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">${FADE.map(([at, a]) => `<stop offset="${at}" stop-color="${esc(s.color)}" stop-opacity="${a}"/>`).join('')}</linearGradient>`);
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">${FADE.map(([at, a]) => `<stop offset="${at}" stop-color="${esc(st.color || s.color)}" stop-opacity="${a}"/>`).join('')}</linearGradient>`);
       if (st.fill) st.fill = `url(#${id})`; if (st.stroke) st.stroke = `url(#${id})`;
     }
     return `<path d="${st.d}" fill="${esc(st.fill || 'none')}"${st.stroke ? ` stroke="${esc(st.stroke)}" stroke-width="${+st.width}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
+    }).join('\n');
   }).join('\n');
   const back = doc.grad?.[k] ? gradient(doc.grad[k], b) : esc(doc.base[k]);
   // per la stampa: disegno oltre il bordo e linea di taglio separata

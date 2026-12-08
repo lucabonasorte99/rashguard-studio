@@ -70,7 +70,29 @@ function strokeOutline(sh) {
     }
     return d;
   }
+  if (kind === 'stripes') {
+    // fascia di strisce parallele in tre toni: scure sotto, colore pieno, filetti chiari sopra
+    const tip = u => Math.max(0, Math.min(1, u * 5, (1 - u) * 3));
+    const band = (count, spread, min, max, shortest) => {
+      let d = '';
+      for (let i = 0; i < count; i++) {
+        const off = ((i + r()) / count - .5) * W * spread, size = shortest + r() * (1 - shortest), from = r() * (1 - size);
+        d += ribbon(off, W * (min + r() * (max - min)), from, from + size, tip);
+      }
+      return d;
+    };
+    return [
+      { color: shade(sh.color, '#000000', .55), d: band(11, 1, .05, .17, .55) },
+      { color: sh.color, d: band(12, .95, .025, .11, .4) },
+      { color: shade(sh.color, '#ffffff', .18), d: band(9, 1.2, .006, .022, .3) }
+    ];
+  }
   return ribbon(0, W, 0, 1, PROFILES[kind]);
+}
+
+function shade(color, other, k) {
+  const part = (c, i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return '#' + [0, 1, 2].map(i => Math.round(part(color, i) * (1 - k) + part(other, i) * k).toString(16).padStart(2, '0')).join('');
 }
 
 // dissolvenza: piena all'inizio del tratto, trasparente alla fine
