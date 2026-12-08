@@ -206,7 +206,7 @@ function fit() {
 let warned = false;
 const store = () => {
   try { localStorage.setItem(KEY, JSON.stringify(doc)); }
-  catch (e) { if (!warned) { warned = true; alert('Memoria del browser piena: il salvataggio automatico è fermo. Usa "Salva progetto".'); } }
+  catch (e) { if (!warned) { warned = true; alert('Memoria del browser piena: il salvataggio automatico è fermo. Usa "Esporta file" dal menu.'); } }
 };
 function snapshot() { history.push(JSON.stringify(doc)); if (history.length > 40) history.shift(); future = []; }
 function restore(from, to) {
@@ -400,7 +400,7 @@ function download(name, text, type) {
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('save').onclick = () => download('rashguard.json', JSON.stringify(doc), 'application/json');
+$('save').onclick = () => download((doc.name || 'rashguard').replace(/[\/:*?"<>|]/g, '-') + '.json', JSON.stringify(doc), 'application/json');
 $('open').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try {
