@@ -111,7 +111,7 @@ function sleeveMesh(side, type) {
   });
 }
 
-// bordino del colletto: un tubo lungo tutto lo scollo
+// orlo dello scollo: un filo piatto, senza colletto alto
 function collarMesh() {
   const path = [], N = 40, edge = (x, front) => bodyPoint(x, neckTop(x, front), front);
   const bridge = (a, b) => { for (let i = 1; i < 8; i++) { const t = i / 8; path.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) + Math.sin(t * Math.PI) * .8, lerp(a[2], b[2], t)]); } };
@@ -125,6 +125,6 @@ function collarMesh() {
     const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], tl = Math.hypot(...t) || 1;
     let s = [-t[2] / tl, 0, t[0] / tl]; const sl = Math.hypot(...s) || 1; s = s.map(x => x / sl);
     const q = v * Math.PI * 2;
-    return { p: [p[0] + s[0] * Math.cos(q) * .55, p[1] + Math.sin(q) * 1.5 + .5, p[2] + s[2] * Math.cos(q) * .55], uv: [u, v] };
+    return { p: [p[0] + s[0] * Math.cos(q) * .25, p[1] + Math.sin(q) * .35, p[2] + s[2] * Math.cos(q) * .25], uv: [u, v] };
   });
 }
