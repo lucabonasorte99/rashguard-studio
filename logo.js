@@ -32,11 +32,13 @@ function editPixels(data, w, h, o) {
     }
   }
   if (o.mode !== 'original') {
-    const tint = rgb(o.tint);
+    const tint = rgb(o.tint), lum = i => (data[i] * .299 + data[i + 1] * .587 + data[i + 2] * .114) / 255;
+    let top = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 10) top = Math.max(top, lum(i));
     for (let i = 0; i < data.length; i += 4) {
       if (o.mode === 'invert') { for (let c = 0; c < 3; c++) data[i + c] = 255 - data[i + c]; continue; }
       // "dettagli": le parti chiare prendono il colore, quelle scure restano più scure
-      const light = o.mode === 'detail' ? .18 + .82 * (data[i] * .299 + data[i + 1] * .587 + data[i + 2] * .114) / 255 : 1;
+      const light = o.mode === 'detail' && top > .25 ? Math.min(1, .18 + .82 * lum(i) / top) : 1;
       for (let c = 0; c < 3; c++) data[i + c] = tint[c] * light;
     }
   }
@@ -99,4 +101,5 @@ function logoControls() {
   $('logoCut').checked = o.cut; $('logoInside').checked = o.inside; $('logoTol').value = o.tolerance;
   $('logoMode').value = o.mode; $('logoTint').value = o.tint;
 }
-for (const id of ['logoCut', 'logoInside', 'logoTol', 'logoMode', 'logoTint']) document.getElementById(id).onchange = changeLogo;
+for (const id of ['logoCut', 'logoInside', 'logoTol', 'logoMode']) document.getElementById(id).onchange = changeLogo;
+document.getElementById('logoTint').onchange = () => applyColor($('logoTint').value);

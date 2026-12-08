@@ -377,14 +377,14 @@ function edit(fn) {
 }
 $('width').oninput = label;
 $('width').onchange = () => edit(s => s.width = +$('width').value);
-$('color').onchange = () => edit(s => { s.color = $('color').value; delete s.grad; });
+$('color').onchange = () => applyColor($('color').value);
 $('fill').onchange = () => edit(s => s.fill = $('fill').checked);
 $('kind').onchange = () => !sel ? sync() : edit(s => { if (!s.closed && !s.type) { s.kind = $('kind').value; s.taper = false; s.seed = s.seed || 7; } });
 $('fade').onchange = () => !sel ? sync() : edit(s => { if (!s.closed && !s.type) s.fade = $('fade').checked; });
 for (const c of ['#c8102e', '#7a0a1b', '#ffffff', '#000000', '#222326', '#1d4ed8', '#6b21a8', '#92400e', '#f2c200', '#15803d']) {
   const b = document.createElement('button');
   b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'Colore ' + c);
-  b.onclick = () => { $('color').value = c; edit(s => { s.color = c; delete s.grad; }); };
+  b.onclick = () => { $('color').value = c; applyColor(c); };
   $('swatches').append(b, ' ');
 }
 $('base').onchange = () => { snapshot(); doc.base[panel] = $('base').value; delete doc.grad?.[panel]; store(); refresh(); };

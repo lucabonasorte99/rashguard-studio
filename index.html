@@ -115,7 +115,7 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   #side svg{width:18px;height:18px}
 }
 /* due colonne quando lo schermo non è alto abbastanza per tutti i tasti */
-@media (max-height:820px) and (min-height:501px) and (min-width:701px){
+@media (max-height:960px) and (min-height:501px) and (min-width:701px){
   #side{width:124px;display:grid;grid-template-columns:1fr 1fr;align-content:start}
   #tools{display:contents}
   #side button,#side label.b{min-height:46px}
@@ -171,16 +171,17 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <button id="dup">Duplica</button><button id="front">In primo piano</button><button id="del">Elimina</button>
 </div>
 <div id="propsBar" class="bar" hidden>
-  <span id="textProps"><input type="text" id="txt" aria-label="Testo"> <select id="font" aria-label="Carattere"></select></span>
-  <label>Dimensione<input type="range" id="size" min="1" max="50" step="0.5"><span id="sizeValue"></span></label>
-  <label>Rotazione<input type="range" id="rot" min="-180" max="180" step="5"></label>
-  <button id="center">Centra</button>
+  <button id="layerUp">▲ Porta avanti</button><button id="layerDown">▼ Porta dietro</button>
   <span id="logoProps" hidden>
     <label><input type="checkbox" id="logoCut">Togli sfondo</label>
     <label>Intensità<input type="range" id="logoTol" min="2" max="80" step="2" value="20"></label>
     <label><input type="checkbox" id="logoInside">Anche all'interno</label>
     <label>Colore logo<select id="logoMode"><option value="original">Originale</option><option value="solid">Tinta piena</option><option value="detail">Tinta con dettagli</option><option value="invert">Inverti</option></select><input type="color" id="logoTint" value="#ffffff"></label>
   </span>
+  <span id="textProps"><input type="text" id="txt" aria-label="Testo"> <select id="font" aria-label="Carattere"></select></span>
+  <label>Dimensione<input type="range" id="size" min="1" max="50" step="0.5"><span id="sizeValue"></span></label>
+  <label>Rotazione<input type="range" id="rot" min="-180" max="180" step="5"></label>
+  <button id="center">Centra</button>
 </div>
 <div id="work">
 <nav id="side" aria-label="Strumenti">
@@ -189,6 +190,7 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <label class="b"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-3 4 4"/></svg><span>Logo</span><input id="logo" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" hidden></label>
   <button id="catalogBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-3s.500-2 2-2H18a3 3 0 0 0 3-3c0-6-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/></svg><span>Gradienti</span></button>
   <button id="copyBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copia</span></button>
+  <button id="recolorBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg><span>Ricolora</span></button>
   <button id="layersBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg><span>Livelli</span></button>
 </nav>
 <main>
@@ -237,17 +239,23 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
      <label><input type="checkbox" id="copyReplace">Cancella prima quello che c'è</label></p>
   <p><button id="copyDo" class="on">Copia</button><button id="mirrorHere">Specchia qui, senza copiare</button></p>
 </div></div>
+<div id="recolorBox" class="over" hidden><div class="box">
+  <p><b>Ricolora il disegno</b><button id="closeRecolor">Chiudi</button></p>
+  <p>Tocca un colore e scegli il nuovo: cambia ovunque, su tutti i pannelli.</p>
+  <p id="recolorList"></p>
+</div></div>
 <aside id="layersPanel" hidden><b>Livelli</b><div id="layerList"></div></aside>
-<script src="model.js?v=13"></script>
-<script src="view3d.js?v=13"></script>
-<script src="sizes.js?v=13"></script>
-<script src="brush.js?v=13"></script>
-<script src="app.js?v=13"></script>
-<script src="extra.js?v=13"></script>
-<script src="logo.js?v=13"></script>
-<script src="copy.js?v=13"></script>
-<script src="export.js?v=13"></script>
-<script src="install.js?v=13"></script>
-<script src="layout.js?v=13"></script>
+<script src="model.js?v=14"></script>
+<script src="view3d.js?v=14"></script>
+<script src="sizes.js?v=14"></script>
+<script src="brush.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="extra.js?v=14"></script>
+<script src="logo.js?v=14"></script>
+<script src="copy.js?v=14"></script>
+<script src="recolor.js?v=14"></script>
+<script src="export.js?v=14"></script>
+<script src="install.js?v=14"></script>
+<script src="layout.js?v=14"></script>
 </body>
 </html>
