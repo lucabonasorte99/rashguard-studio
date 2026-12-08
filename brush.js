@@ -36,6 +36,21 @@ function strokeOutline(sh) {
     return L.length > 1 ? 'M' + L.concat(R.reverse()).join('L') + 'Z' : '';
   };
   const r = seeded(sh.seed || 7), W = sh.width;
+  if (kind === 'cut') {
+    // spessore costante, estremità tagliate a 45° rispetto al tratto
+    const w = W / 2, last = s.length - 1;
+    const at = (i, side, along) => {
+      const [nx, ny] = normal[i];
+      return `${f(s[i].x + nx * w * side + ny * w * along)} ${f(s[i].y + ny * w * side - nx * w * along)}`;
+    };
+    const L = [at(0, 1, 1)], R = [at(0, -1, -1)];
+    for (let i = 1; i < last; i++) {
+      if (len[i] > w) L.push(at(i, 1, 0));
+      if (len[i] < total - w) R.push(at(i, -1, 0));
+    }
+    L.push(at(last, 1, 1)); R.push(at(last, -1, -1));
+    return 'M' + L.concat(R.reverse()).join('L') + 'Z';
+  }
   if (kind === 'brush') {
     // corpo pieno più setole che escono in coda
     let d = ribbon(0, W * .62, 0, .78 + r() * .08, PROFILES.brush);

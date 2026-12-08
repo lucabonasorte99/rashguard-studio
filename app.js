@@ -7,9 +7,11 @@ if (!document.getElementById('side') || !document.getElementById('kind')) {
 // Disegno vettoriale sui pannelli. Tutte le coordinate sono in cm.
 const $ = id => document.getElementById(id);
 const PANELS = { front: 'Davanti', back: 'Dietro', sleeveR: 'Manica destra', sleeveL: 'Manica sinistra' };
-const TOOLS = { pen: 'Matita', brush: 'Pennellata', speed: 'Scia', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
+const TOOLS = { pen: 'Matita', brush: 'Pennellata', speed: 'Scia', cut: 'Taglio 45°', fade: 'Dissolvenza', line: 'Linea', poly: 'Poligono', rect: 'Rettangolo', ellipse: 'Ellisse', select: 'Seleziona', erase: 'Gomma' };
 const KEY = 'rashguard-studio-v1';
 const ICONS = {
+  cut: '<path d="M3 15l5-6h13l-5 6z"/>',
+  fade: '<path d="M3 8h5M3 12h5M3 16h5M10 8h4M10 12h4M10 16h4M17 8h1M17 12h1M17 16h1M21 12h0"/>',
   brush: '<path d="M20 4l-9 9M11 13c-3-1-5 1-5 3s-1 3-3 4c4 1 10 0 8-7z"/>',
   speed: '<path d="M3 7h14M6 12h15M3 17h11"/>',
   pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
@@ -350,12 +352,14 @@ function sync() {
   // "Pennellata" e "Scia" sono la matita con il tratto già impostato
   const shown = tool === 'pen' && TOOLS[$('kind').value] ? $('kind').value : tool;
   buttons($('tools'), TOOLS, shown, k => {
+    if (k === 'fade') { $('fade').checked = !$('fade').checked; $('fade').onchange(); return sync(); }
     if (draft) commit();
     sel = null;
-    if (k === 'brush' || k === 'speed') { $('kind').value = k; $('fade').checked = true; $('width').value = 5; tool = 'pen'; }
+    if (k === 'brush' || k === 'speed' || k === 'cut') { $('kind').value = k; $('fade').checked = true; $('width').value = 5; tool = 'pen'; }
     else { if (k === 'pen') { $('kind').value = 'both'; $('fade').checked = false; $('width').value = 1.2; } tool = k; }
     label(); sync();
   });
+  $('tools').querySelectorAll('button')[Object.keys(TOOLS).indexOf('fade')].className = $('fade').checked ? 'on' : '';
   $('sleeve').value = doc.sleeve; $('base').value = doc.base[panel];
   useSize(); syncSizes();
   $('backM').hidden = currentSize() === BASE;
@@ -371,7 +375,7 @@ $('width').onchange = () => edit(s => s.width = +$('width').value);
 $('color').onchange = () => edit(s => { s.color = $('color').value; delete s.grad; });
 $('fill').onchange = () => edit(s => s.fill = $('fill').checked);
 $('kind').onchange = () => !sel ? sync() : edit(s => { if (!s.closed && !s.type) { s.kind = $('kind').value; s.taper = false; s.seed = s.seed || 7; } });
-$('fade').onchange = () => edit(s => { if (!s.closed && !s.type) s.fade = $('fade').checked; });
+$('fade').onchange = () => !sel ? sync() : edit(s => { if (!s.closed && !s.type) s.fade = $('fade').checked; });
 for (const c of ['#c8102e', '#7a0a1b', '#ffffff', '#000000', '#222326', '#1d4ed8', '#6b21a8', '#92400e', '#f2c200', '#15803d']) {
   const b = document.createElement('button');
   b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'Colore ' + c);
