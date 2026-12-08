@@ -229,6 +229,11 @@ function shapePoints(a, b) {
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
   return Array.from({ length: 8 }, (_, i) => ({ x: mx + rx * Math.cos(i * Math.PI / 4), y: my + ry * Math.sin(i * Math.PI / 4) }));
 }
+function distance(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
+}
 function hit(p) {
   const list = doc.shapes[panel], tol = 10 / cam.s;
   const t = document.createElement('canvas').getContext('2d');
@@ -237,7 +242,9 @@ function hit(p) {
     if (s.hidden) continue;
     if (s.type) { if (insideObject(s, p)) return s; continue; }
     if (s.closed && s.fill && t.isPointInPath(new Path2D(pathD(s.pts, true)), p.x, p.y)) return s;
-    if (sample(s.pts, s.closed).some(q => Math.hypot(q.x - p.x, q.y - p.y) < tol + s.width / 2)) return s;
+    const q = sample(s.pts, s.closed);
+    if (s.closed) q.push(q[0]);
+    if (q.some((a, i) => distance(p, a, q[i + 1] || a) < tol + s.width / 2)) return s;
   }
   return null;
 }
@@ -265,7 +272,7 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
     touches.set(e.pointerId, local(e));
     if (touches.size > 1) { if (tool !== 'poly') draft = null; drag = null; activeId = null; refresh(); return; }
-    if (penSeen) return; // con la penna, il dito sposta soltanto
+    if (penSeen && !(tool === 'select' && hit(world(e)))) return; // con la penna, il dito sposta soltanto
   }
   if (e.button === 1 || currentSize() !== BASE) return;
   activeId = e.pointerId;
@@ -308,6 +315,7 @@ cv.addEventListener('pointermove', e => {
     if (tool === 'line' && (draft.kind !== 'plain' || draft.fade)) draft.pts = [drag.start, { x: (drag.start.x + p.x) / 2, y: (drag.start.y + p.y) / 2 }, p];
   } else if (drag?.erase) erase(p);
   else if (drag && sel) {
+    if (!drag.saved && Math.hypot(p.x - drag.last.x, p.y - drag.last.y) * cam.s < 6) return;
     if (!drag.saved) {
       const i = doc.shapes[panel].indexOf(sel); snapshot(); sel = doc.shapes[panel][i]; drag.saved = true;
     }

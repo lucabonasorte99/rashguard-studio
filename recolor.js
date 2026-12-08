@@ -26,11 +26,29 @@ function recolorList() {
       snapshot(); // dopo, per non toccare la copia usata da "annulla"
       // gradienti condivisi tra più elementi: si leggono tutti prima di scrivere
       colorSlots().filter(([o, key]) => o[key].toLowerCase() === old).forEach(([o, key]) => o[key] = input.value);
-      sel = null; store(); refresh(true); recolorList();
+      sel = null; store(); refresh(true); recolorSelected(); recolorList();
     };
   }
 }
-$('recolorBtn').onclick = () => { if (draft) commit(); recolorList(); $('recolorBox').hidden = false; };
+// per l'elemento selezionato: gli stessi colori della barra in alto, più uno a scelta
+function recolorSelected() {
+  $('recolorSel').hidden = !sel;
+  const box = $('recolorSelColors'); box.innerHTML = '';
+  if (!sel) return;
+  const done = () => $('recolorBox').hidden = true;
+  for (const swatch of $('swatches').querySelectorAll('button')) {
+    const b = swatch.cloneNode();
+    b.onclick = () => { swatch.click(); done(); };
+    box.append(b);
+  }
+  const custom = el('input', null, box);
+  custom.type = 'color'; custom.value = $('color').value; custom.setAttribute('aria-label', 'Altro colore');
+  custom.onchange = () => { $('color').value = custom.value; applyColor(custom.value); done(); };
+}
+$('recolorBtn').onclick = $('colorBtn').onclick = () => {
+  if (draft) commit();
+  recolorSelected(); recolorList(); $('recolorBox').hidden = false;
+};
 $('closeRecolor').onclick = () => $('recolorBox').hidden = true;
 
 // un colore scelto in alto vale anche per il logo selezionato
