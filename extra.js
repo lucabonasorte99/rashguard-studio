@@ -65,7 +65,7 @@ const darker = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slic
 const GRAPHICS = {
   'Strisce velocità': (b, c, r) => Array.from({ length: 26 }, () => {
     const x = b[0] + r() * b[2] * 1.2 - b[2] * .2, y = b[1] + b[3] * (.45 + r() * .55), len = 14 + r() * 30, k = .45;
-    return { pts: [0, .5, 1].map(t => ({ x: x + len * t, y: y + len * k * (t - .5) })), color: darker(c, [1, 1, .65, .4][Math.floor(r() * 4)]), width: .4 + r() ** 2 * 4, closed: false, fill: false, taper: true };
+    return { pts: [0, .5, 1].map(t => ({ x: x + len * t, y: y + len * k * (t - .5) })), color: darker(c, [1, 1, .65, .4][Math.floor(r() * 4)]), width: .4 + r() ** 2 * 4, closed: false, fill: false, kind: 'tail', fade: true };
   }),
   'Righe diagonali': (b, c) => Array.from({ length: 12 }, (_, i) => {
     const y = b[1] - b[2] * .6 + i * (b[3] + b[2] * .6) / 11;
@@ -167,6 +167,8 @@ function props() {
   $('propsBar').hidden = !on;
   if (!on) return;
   $('textProps').hidden = sel.type !== 'text';
+  $('logoProps').hidden = sel.type !== 'image';
+  if (sel.type === 'image' && !$('logoProps').contains(document.activeElement)) logoControls();
   if (document.activeElement !== $('txt')) $('txt').value = sel.text || '';
   $('font').value = sel.font || FONTS[0];
   $('size').value = sel.size; $('rot').value = sel.rot;

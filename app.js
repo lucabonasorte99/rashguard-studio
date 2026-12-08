@@ -1,5 +1,5 @@
 // Se il dispositivo ha aperto una pagina vecchia con il codice nuovo, scarica la pagina aggiornata (una volta sola).
-if (!document.getElementById('side') || !document.getElementById('backM')) {
+if (!document.getElementById('side') || !document.getElementById('kind')) {
   let done = false;
   try { done = sessionStorage.getItem('rs-update'); sessionStorage.setItem('rs-update', '1'); } catch (e) { done = true; }
   if (!done) location.replace(location.pathname + '?aggiorna=' + Date.now());
@@ -59,20 +59,6 @@ function sample(pts, closed, steps = 12) {
   if (!closed) out.push({ ...pts[pts.length - 1] });
   return out;
 }
-// contorno di un tratto a spessore variabile (pressione e punte)
-function taperD(sh) {
-  const s = sample(sh.pts, false), len = [0];
-  for (let i = 1; i < s.length; i++) len[i] = len[i - 1] + Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y);
-  const total = len[len.length - 1] || 1, L = [], R = [];
-  s.forEach((p, i) => {
-    const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)];
-    const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1;
-    const w = sh.width / 2 * (p.p ?? 1) * Math.pow(Math.max(0, Math.sin(Math.PI * len[i] / total)), .6);
-    L.push(`${f(p.x - dy / m * w)} ${f(p.y + dx / m * w)}`);
-    R.push(`${f(p.x + dy / m * w)} ${f(p.y - dx / m * w)}`);
-  });
-  return 'M' + L.concat(R.reverse()).join('L') + 'Z';
-}
 // riduce i punti a mano libera a pochi nodi
 function simplify(p, tol) {
   if (p.length < 3) return p;
@@ -86,7 +72,7 @@ function simplify(p, tol) {
 }
 const style = sh => {
   const closed = sh.closed;
-  if (sh.taper && !closed) return { d: taperD(sh), fill: sh.color, stroke: null };
+  if (!closed && strokeKind(sh) !== 'plain') return { d: strokeOutline(sh), fill: sh.color, stroke: null };
   return { d: pathD(sh.pts, closed), fill: closed && sh.fill ? sh.color : null, stroke: closed && sh.fill ? null : sh.color, width: sh.width };
 };
 function paint(ctx, sh) {
@@ -95,6 +81,11 @@ function paint(ctx, sh) {
   if (sh.pts.length < 2) return;
   const s = style(sh), p = new Path2D(s.d);
   if (sh.grad) { const g = canvasGrad(ctx, sh.grad, bounds(sh.pts)); if (s.fill) s.fill = g; if (s.stroke) s.stroke = g; }
+  if (sh.fade && !sh.closed) {
+    const g = ctx.createLinearGradient(...fadeLine(sh));
+    FADE.forEach(([at, alpha]) => g.addColorStop(at, sh.color + Math.round(alpha * 255).toString(16).padStart(2, '0')));
+    if (s.fill) s.fill = g; if (s.stroke) s.stroke = g;
+  }
   if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(p); }
   if (s.stroke) { ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(p); }
 }
@@ -217,6 +208,7 @@ function restore(from, to) {
 
 // ---------- forme in corso ----------
 const base = (pts, extra) => ({ pts, color: $('color').value, width: +$('width').value, closed: false, fill: $('fill').checked, taper: false, ...extra });
+const brushed = () => ({ kind: $('kind').value, fade: $('fade').checked, seed: 1 + Math.floor(Math.random() * 1e6) });
 const mirrored = s => ({ ...s, pts: s.pts.map(p => ({ ...p, x: -p.x })) });
 const drafts = () => draft.pts.length < 2 ? [] : $('mirror').checked ? [draft, mirrored(draft)] : [draft];
 function commit() {
@@ -271,7 +263,7 @@ cv.addEventListener('pointerdown', e => {
   if (e.button === 1 || currentSize() !== BASE) return;
   activeId = e.pointerId;
   const p = world(e);
-  if (tool === 'pen') draft = base([p], { taper: $('taper').checked, raw: true });
+  if (tool === 'pen') draft = base([p], { ...brushed(), raw: true });
   else if (tool === 'poly') {
     if (draft && draft.pts.length > 2 && Math.hypot(p.x - draft.pts[0].x, p.y - draft.pts[0].y) < 14 / cam.s) { draft.closed = true; commit(); }
     else if (draft) draft.pts.push({ ...p, c: 1 }); else draft = base([{ ...p, c: 1 }]);
@@ -279,7 +271,7 @@ cv.addEventListener('pointerdown', e => {
   else if (tool === 'select') {
     const node = sel && sel.pts.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 / cam.s);
     if (sel && node >= 0) drag = { node, last: p, saved: false };
-    else { sel = hit(p); drag = sel && { node: -1, last: p, saved: false }; if (sel) { $('color').value = sel.color; $('width').value = sel.width; $('fill').checked = sel.fill; label(); } }
+    else { sel = hit(p); drag = sel && { node: -1, last: p, saved: false }; if (sel) { $('color').value = sel.color; $('width').value = sel.width; $('fill').checked = sel.fill; if (!sel.type && !sel.closed) { $('kind').value = strokeKind(sel); $('fade').checked = !!sel.fade; } label(); } }
   } else drag = { start: p };
   if (drag?.erase) erase(p);
   refresh();
@@ -305,8 +297,8 @@ cv.addEventListener('pointermove', e => {
   const p = world(e);
   if (draft && tool === 'pen') draft.pts.push(p);
   else if (drag?.start) {
-    draft = base(shapePoints(drag.start, p), { closed: tool !== 'line', taper: tool === 'line' && $('taper').checked });
-    if (draft.taper) draft.pts = [drag.start, { x: (drag.start.x + p.x) / 2, y: (drag.start.y + p.y) / 2 }, p];
+    draft = base(shapePoints(drag.start, p), { closed: tool !== 'line', ...(tool === 'line' ? { ...brushed(), seed: drag.seed || (drag.seed = 1 + Math.floor(Math.random() * 1e6)) } : {}) });
+    if (tool === 'line' && (draft.kind !== 'plain' || draft.fade)) draft.pts = [drag.start, { x: (drag.start.x + p.x) / 2, y: (drag.start.y + p.y) / 2 }, p];
   } else if (drag?.erase) erase(p);
   else if (drag && sel) {
     if (!drag.saved) {
@@ -368,6 +360,8 @@ $('width').oninput = label;
 $('width').onchange = () => edit(s => s.width = +$('width').value);
 $('color').onchange = () => edit(s => { s.color = $('color').value; delete s.grad; });
 $('fill').onchange = () => edit(s => s.fill = $('fill').checked);
+$('kind').onchange = () => edit(s => { if (!s.closed && !s.type) { s.kind = $('kind').value; s.taper = false; s.seed = s.seed || 7; } });
+$('fade').onchange = () => edit(s => { if (!s.closed && !s.type) s.fade = $('fade').checked; });
 for (const c of ['#c8102e', '#7a0a1b', '#ffffff', '#000000', '#222326', '#1d4ed8', '#6b21a8', '#92400e', '#f2c200', '#15803d']) {
   const b = document.createElement('button');
   b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'Colore ' + c);
@@ -415,6 +409,11 @@ function toSVG(k, bleed = 0) {
     }
     const st = style(s);
     if (s.grad) { const u = gradient(s.grad, bounds(s.pts)); if (st.fill) st.fill = u; if (st.stroke) st.stroke = u; }
+    if (s.fade && !s.closed) {
+      const [x1, y1, x2, y2] = fadeLine(s), id = 'g' + defs.length;
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">${FADE.map(([at, a]) => `<stop offset="${at}" stop-color="${esc(s.color)}" stop-opacity="${a}"/>`).join('')}</linearGradient>`);
+      if (st.fill) st.fill = `url(#${id})`; if (st.stroke) st.stroke = `url(#${id})`;
+    }
     return `<path d="${st.d}" fill="${esc(st.fill || 'none')}"${st.stroke ? ` stroke="${esc(st.stroke)}" stroke-width="${+st.width}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
   }).join('\n');
   const back = doc.grad?.[k] ? gradient(doc.grad[k], b) : esc(doc.base[k]);
