@@ -19,7 +19,8 @@ function strokeOutline(sh) {
   const normal = s.map((p, i) => {
     const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)];
     const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1;
-    return [-dy / m, dx / m];
+    const side = sh.flip ? -1 : 1;
+    return [-dy / m * side, dx / m * side];
   });
   // nastro da "from" a "to" (frazioni del tratto), spostato di "offset" cm dall'asse
   const ribbon = (offset, width, from, to, profile) => {
@@ -41,6 +42,7 @@ function strokeOutline(sh) {
     const w = W / 2, last = s.length - 1;
     const at = (i, side, along) => {
       const [nx, ny] = normal[i];
+      along *= sh.flip ? -1 : 1;
       return `${f(s[i].x + nx * w * side + ny * w * along)} ${f(s[i].y + ny * w * side - nx * w * along)}`;
     };
     const L = [at(0, 1, 1)], R = [at(0, -1, -1)];

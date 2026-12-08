@@ -213,8 +213,7 @@ function restore(from, to) {
 // ---------- forme in corso ----------
 const base = (pts, extra) => ({ pts, color: $('color').value, width: +$('width').value, closed: false, fill: $('fill').checked, taper: false, ...extra });
 const brushed = () => ({ kind: $('kind').value, fade: $('fade').checked, seed: 1 + Math.floor(Math.random() * 1e6) });
-const mirrored = s => ({ ...s, pts: s.pts.map(p => ({ ...p, x: -p.x })) });
-const drafts = () => draft.pts.length < 2 ? [] : $('mirror').checked ? [draft, mirrored(draft)] : [draft];
+const drafts = () => draft.pts.length < 2 ? [] : $('mirror').checked ? [draft, mirrorShape(draft)] : [draft];
 function commit() {
   if (draft && draft.pts.length > 1) { snapshot(); doc.shapes[panel].push(...drafts()); store(); }
   draft = null; refresh();

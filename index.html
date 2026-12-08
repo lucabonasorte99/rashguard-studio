@@ -181,6 +181,7 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <button id="textBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Scritta</span></button>
   <label class="b"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-3 4 4"/></svg><span>Logo</span><input id="logo" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg" hidden></label>
   <button id="catalogBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-3s.500-2 2-2H18a3 3 0 0 0 3-3c0-6-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/></svg><span>Gradienti</span></button>
+  <button id="copyBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copia</span></button>
   <button id="layersBtn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg><span>Livelli</span></button>
 </nav>
 <main>
@@ -219,16 +220,27 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <p class="noprint"><button id="printTech">Stampa o salva in PDF</button><button id="closeTech">Chiudi</button></p>
   <div id="techPage"></div>
 </div>
+<div id="copyBox" class="over" hidden><div class="box">
+  <p><b>Copia e specchia</b><button id="closeCopy">Chiudi</button></p>
+  <p id="copyWhat"></p>
+  <p>Copia su:</p>
+  <p id="copyTargets"></p>
+  <p><label><input type="checkbox" id="copyMirror">Specchiato</label>
+     <label><input type="checkbox" id="copyFabric">Anche il tessuto</label>
+     <label><input type="checkbox" id="copyReplace">Cancella prima quello che c'è</label></p>
+  <p><button id="copyDo" class="on">Copia</button><button id="mirrorHere">Specchia qui, senza copiare</button></p>
+</div></div>
 <aside id="layersPanel" hidden><b>Livelli</b><div id="layerList"></div></aside>
-<script src="model.js?v=11"></script>
-<script src="view3d.js?v=11"></script>
-<script src="sizes.js?v=11"></script>
-<script src="brush.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="extra.js?v=11"></script>
-<script src="logo.js?v=11"></script>
-<script src="export.js?v=11"></script>
-<script src="install.js?v=11"></script>
-<script src="layout.js?v=11"></script>
+<script src="model.js?v=12"></script>
+<script src="view3d.js?v=12"></script>
+<script src="sizes.js?v=12"></script>
+<script src="brush.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="extra.js?v=12"></script>
+<script src="logo.js?v=12"></script>
+<script src="copy.js?v=12"></script>
+<script src="export.js?v=12"></script>
+<script src="install.js?v=12"></script>
+<script src="layout.js?v=12"></script>
 </body>
 </html>
