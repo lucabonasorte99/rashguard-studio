@@ -14,36 +14,44 @@ function colorSlots() {
   return out;
 }
 
+let chosenOld = null;
+function replaceColor(old, value) {
+  snapshot(); // dopo, perché snapshot può sostituire il documento
+  colorSlots().filter(([o, key]) => o[key].toLowerCase() === old).forEach(([o, key]) => o[key] = value);
+  chosenOld = value.toLowerCase(); sel = null; store(); refresh(true); recolorSelected(); recolorList();
+}
+// palette pronta: gli stessi colori della barra in alto, più uno a scelta
+function paletteInto(box, pick) {
+  for (const swatch of $('swatches').querySelectorAll('button')) {
+    const b = swatch.cloneNode(); b.onclick = () => pick(swatch.style.background ? rgbHex(swatch.style.background) : $('color').value); box.append(b);
+  }
+  const custom = el('input', null, box);
+  custom.type = 'color'; custom.value = $('color').value; custom.setAttribute('aria-label', 'Altro colore');
+  custom.onchange = () => pick(custom.value);
+}
+const rgbHex = c => { const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : c; };
+
 function recolorList() {
   const count = {};
   for (const [o, key] of colorSlots()) { const c = o[key].toLowerCase(); count[c] = (count[c] || 0) + 1; }
+  const colors = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  if (!colors.includes(chosenOld)) chosenOld = colors[0];
   const box = $('recolorList'); box.innerHTML = '';
-  for (const old of Object.keys(count).sort((a, b) => count[b] - count[a])) {
-    const label = el('label', null, box), input = el('input', null, label);
-    input.type = 'color'; input.value = old;
-    label.append(count[old] === 1 ? '1 elemento' : count[old] + ' elementi');
-    input.onchange = () => {
-      snapshot(); // dopo, per non toccare la copia usata da "annulla"
-      // gradienti condivisi tra più elementi: si leggono tutti prima di scrivere
-      colorSlots().filter(([o, key]) => o[key].toLowerCase() === old).forEach(([o, key]) => o[key] = input.value);
-      sel = null; store(); refresh(true); recolorSelected(); recolorList();
-    };
+  for (const old of colors) {
+    const b = el('button', null, box);
+    b.className = 'used' + (old === chosenOld ? ' on' : ''); b.style.background = old;
+    b.title = count[old] === 1 ? '1 elemento' : count[old] + ' elementi';
+    b.onclick = () => { chosenOld = old; recolorList(); };
   }
+  const palette = $('recolorPalette'); palette.innerHTML = '';
+  paletteInto(palette, value => replaceColor(chosenOld, value));
 }
 // per l'elemento selezionato: gli stessi colori della barra in alto, più uno a scelta
 function recolorSelected() {
   $('recolorSel').hidden = !sel;
   const box = $('recolorSelColors'); box.innerHTML = '';
   if (!sel) return;
-  const done = () => $('recolorBox').hidden = true;
-  for (const swatch of $('swatches').querySelectorAll('button')) {
-    const b = swatch.cloneNode();
-    b.onclick = () => { swatch.click(); done(); };
-    box.append(b);
-  }
-  const custom = el('input', null, box);
-  custom.type = 'color'; custom.value = $('color').value; custom.setAttribute('aria-label', 'Altro colore');
-  custom.onchange = () => { $('color').value = custom.value; applyColor(custom.value); done(); };
+  paletteInto(box, value => { $('color').value = value; applyColor(value); $('recolorBox').hidden = true; });
 }
 $('recolorBtn').onclick = $('colorBtn').onclick = () => {
   if (draft) commit();
