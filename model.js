@@ -111,20 +111,28 @@ function sleeveMesh(side, type) {
   });
 }
 
-// orlo dello scollo: un filo piatto, senza colletto alto
+// bordo a costina dello scollo: una fascia piatta che poggia sul tessuto lungo tutta l'apertura
 function collarMesh() {
-  const path = [], N = 40, edge = (x, front) => bodyPoint(x, neckTop(x, front), front);
+  let path = [], N = 40, edge = (x, front) => bodyPoint(x, neckTop(x, front), front);
   const bridge = (a, b) => { for (let i = 1; i < 8; i++) { const t = i / 8; path.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) + Math.sin(t * Math.PI) * .8, lerp(a[2], b[2], t)]); } };
   for (let i = 0; i <= N; i++) path.push(edge(lerp(-M.nw, M.nw, i / N), true));
   bridge(path[path.length - 1], edge(-M.nw, false));
   for (let i = 0; i <= N; i++) path.push(edge(lerp(-M.nw, M.nw, i / N), false));
   bridge(path[path.length - 1], path[0]);
   const n = path.length;
-  return grid(n, 10, (u, v) => {
+  // angoli arrotondati: media dei punti vicini
+  for (let pass = 0; pass < 2; pass++) path = path.map((p, i) => [0, 1, 2].map(k => (path[(i + n - 1) % n][k] + 2 * p[k] + path[(i + 1) % n][k]) / 4));
+  const c = [0, 1, 2].map(k => path.reduce((sum, p) => sum + p[k], 0) / n);
+  const unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  return grid(n, 12, (u, v) => {
     const i = Math.round(u * n) % n, p = path[i], a = path[(i + n - 1) % n], b = path[(i + 1) % n];
-    const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], tl = Math.hypot(...t) || 1;
-    let s = [-t[2] / tl, 0, t[0] / tl]; const sl = Math.hypot(...s) || 1; s = s.map(x => x / sl);
-    const q = v * Math.PI * 2;
-    return { p: [p[0] + s[0] * Math.cos(q) * .25, p[1] + Math.sin(q) * .35, p[2] + s[2] * Math.cos(q) * .25], uv: [u, v] };
+    const t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    // "fuori" = lontano dal centro dello scollo, lungo il tessuto; "sopra" = lontano dal corpo
+    const r = unit([p[0] - c[0], p[1] - c[1], p[2] - c[2]]), dot = r[0] * t[0] + r[1] * t[1] + r[2] * t[2];
+    const out = unit([r[0] - t[0] * dot, r[1] - t[1] * dot, r[2] - t[2] * dot]);
+    let up = unit(cross(t, out)); if (up[0] * p[0] + up[1] * (p[1] + 35) * .2 + up[2] * p[2] < 0) up = up.map(x => -x);
+    const q = v * Math.PI * 2, along = .4 + Math.cos(q) * .7, lift = .1 + Math.sin(q) * .3;
+    return { p: [0, 1, 2].map(k => p[k] + out[k] * along + up[k] * lift), uv: [u, v] };
   });
 }

@@ -4,10 +4,10 @@ function View3D(canvas) {
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, `
-    attribute vec3 p,n; attribute vec2 t; uniform float ry,rx,asp,zoom; varying vec2 vt; varying vec3 vn,vp;
+    attribute vec3 p,n; attribute vec2 t; uniform float ry,rx,asp,zoom,oy; varying vec2 vt; varying vec3 vn,vp;
     vec3 rot(vec3 v){ float c=cos(ry),s=sin(ry); v=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);
       c=cos(rx); s=sin(rx); return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z); }
-    void main(){ vec3 q=rot(p+vec3(0.,35.,0.)); vn=n; vt=t; vp=p;
+    void main(){ vec3 q=rot(p+vec3(0.,35.-oy,0.)); vn=n; vt=t; vp=p;
       float k=zoom/50.*min(1.,asp*1.05);
       float persp=1.-q.z/320.;
       gl_Position=vec4(q.x*k/asp,q.y*k+.06*persp,-q.z/200.,persp); }`));
@@ -53,7 +53,7 @@ function View3D(canvas) {
   gl.linkProgram(pr); gl.useProgram(pr);
   gl.enable(gl.DEPTH_TEST);
 
-  let parts = [], ry = -.35, rx = .12, zoom = 1;
+  let parts = [], ry = -.35, rx = .12, zoom = 1, oy = 0;
   const textures = {};
   const buf = (data, T, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, new T(data), gl.STATIC_DRAW); return b; };
 
@@ -116,6 +116,7 @@ function View3D(canvas) {
     if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   };
 
+  this.look = (a, b, z, y = 0) => { ry = a; rx = b; zoom = z; oy = y; draw(); }; // solo per controllare i dettagli
   const draw = this.draw = (size) => {
     const r = canvas.getBoundingClientRect(), d = Math.min(3, (window.devicePixelRatio || 1) * 1.6);
     const [w, h] = size || [Math.round(r.width * d), Math.round(r.height * d)];
@@ -123,7 +124,7 @@ function View3D(canvas) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const U = n => gl.getUniformLocation(pr, n);
-    gl.uniform1f(U('ry'), ry); gl.uniform1f(U('rx'), rx); gl.uniform1f(U('asp'), w / h); gl.uniform1f(U('zoom'), zoom);
+    gl.uniform1f(U('ry'), ry); gl.uniform1f(U('rx'), rx); gl.uniform1f(U('asp'), w / h); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('oy'), oy);
     for (const m of parts) {
       for (const [name, b, size] of [['p', m.p, 3], ['n', m.n, 3], ['t', m.t, 2]]) {
         const a = gl.getAttribLocation(pr, name);
