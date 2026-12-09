@@ -430,7 +430,7 @@ function toSVG(k, bleed = 0) {
   };
   const body = doc.shapes[k].map(s => adapted(s, k)).filter(s => !s.hidden && (s.type || s.pts.length > 1)).map(s => {
     if (s.type) {
-      const [w, h] = boxSize(s), t = `transform="translate(${f(s.pts[0].x)} ${f(s.pts[0].y)}) rotate(${+s.rot})"`;
+      const [w, h] = boxSize(s), t = `transform="translate(${f(s.pts[0].x)} ${f(s.pts[0].y)}) rotate(${+s.rot})${s.flipX ? ' scale(-1 1)' : ''}"`;
       if (s.type === 'image') return `<image ${t} x="${f(-w / 2)}" y="${f(-h / 2)}" width="${f(w)}" height="${f(h)}" href="${esc(s.src)}"/>`;
       return `<text ${t} font-family="${esc(s.font)}" font-weight="bold" font-size="${+s.size}" text-anchor="middle" dominant-baseline="central" fill="${esc(s.color)}">${esc(s.text)}</text>`;
     }

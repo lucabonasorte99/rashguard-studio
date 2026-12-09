@@ -44,6 +44,7 @@ function boxSize(s) {
 function paintObject(ctx, s) {
   const [w, h] = boxSize(s);
   ctx.save(); ctx.translate(s.pts[0].x, s.pts[0].y); ctx.rotate(s.rot * Math.PI / 180);
+  if (s.flipX) ctx.scale(-1, 1);
   if (s.type === 'image') { const im = image(s.src); if (im.complete && im.naturalWidth) ctx.drawImage(im, -w / 2, -h / 2, w, h); }
   else {
     ctx.scale(s.size / 100, s.size / 100);
@@ -180,6 +181,7 @@ $('font').onchange = () => edit(s => s.font = $('font').value);
 $('size').onchange = () => edit(s => s.size = +$('size').value);
 $('rot').onchange = () => edit(s => s.rot = +$('rot').value);
 $('center').onclick = () => edit(s => s.pts[0].x = 0);
+$('flipX').onclick = () => edit(s => s.flipX = !s.flipX);
 
 // livelli: il primo in lista è quello sopra; ogni grafica pronta è un livello solo
 function groups() {
