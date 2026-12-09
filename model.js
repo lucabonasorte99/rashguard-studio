@@ -113,7 +113,9 @@ function sleeveMesh(side, type) {
 
 // bordo a costina dello scollo: una fascia piatta che poggia sul tessuto lungo tutta l'apertura
 function collarMesh() {
-  let path = [], N = 40, edge = (x, front) => bodyPoint(x, neckTop(x, front), front);
+  let path = [], N = 40, edge = (x, front) => { // lo stesso bordo superiore della maglia del pannello
+    const t = neckTop(x, front); return bodyPoint(x / M.nw * bodyW(t), t, front);
+  };
   const bridge = (a, b) => { for (let i = 1; i < 8; i++) { const t = i / 8; path.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) + Math.sin(t * Math.PI) * .8, lerp(a[2], b[2], t)]); } };
   for (let i = 0; i <= N; i++) path.push(edge(lerp(-M.nw, M.nw, i / N), true));
   bridge(path[path.length - 1], edge(-M.nw, false));
