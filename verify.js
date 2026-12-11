@@ -66,10 +66,11 @@ function measureShirt(belt) {
 }
 
 function rules(belt, m) {
-  const pc = v => v.toFixed(0) + '%', out = [], TOL = 3;
+  const pc = v => v.toFixed(0) + '%', out = [], LIMIT = 1; // anche l'1% di un altro colore fa fallire
   const views = [['Davanti', m.front], ['Dietro', m.back]];
   const line = (ok, text) => out.push({ ok, text });
-  const noOther = (list, allowed) => line(m.all.other <= TOL, `Nessun altro colore oltre a ${allowed} (altri colori: ${pc(m.all.other)})`);
+  const other = Math.max(m.all.other, m.front.other, m.back.other);
+  const noOther = (list, allowed) => line(other < LIMIT, `Nessun altro colore oltre a ${allowed} (altri colori: ${other.toFixed(1)}%, il limite è sotto l'1%)`);
   if (belt === 'white') {
     for (const [name, v] of views) line(v.white > 50, `${name}: bianco oltre il 50% (ora ${pc(v.white)})`);
     for (const [name, v] of views) line(v.black < 50, `${name}: nero sotto il 50% (ora ${pc(v.black)})`);
@@ -101,7 +102,7 @@ function showVerify() {
     : [['black', 'Nero'], ['white', 'Bianco'], ['belt', 'Colore cintura'], ['other', 'Altri']];
   const row = (cells, tag = 'td') => { const r = el('tr', null, table); cells.forEach(t => el(tag, null, r).textContent = t); };
   row(['', ...cols.map(c => c[1])], 'th');
-  for (const [name, v] of [['Davanti', m.front], ['Dietro', m.back], ['Totale', m.all]]) row([name, ...cols.map(c => v[c[0]].toFixed(0) + '%')]);
+  for (const [name, v] of [['Davanti', m.front], ['Dietro', m.back], ['Totale', m.all]]) row([name, ...cols.map(c => (c[0] === 'other' ? v[c[0]].toFixed(1) : v[c[0]].toFixed(0)) + '%')]);
 }
 
 $('verifyBtn').onclick = () => {
