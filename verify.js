@@ -1,5 +1,5 @@
 // Verifica "ranked" IBJJF no-gi 2027, regola 8.1.16 (ibjjf.com/rule-changes-2027/no-gi-uniform, letta l'11/12/2026).
-// Misura i colori della maglia sui pannelli, senza i loghi (i loghi di squadra o marchio sono ammessi).
+// Misura i colori della maglia sui pannelli, escludendo l'area di loghi e scritte (i loghi di squadra o marchio sono ammessi).
 const BELTS = {
   white: ['Bianca', '#ffffff'], grey: ['Grigia', '#8c8c92'], yellow: ['Gialla', '#f2c200'], orange: ['Arancione', '#f26a00'],
   green: ['Verde', '#15803d'], blue: ['Blu', '#1d4ed8'], purple: ['Viola', '#6b21a8'], brown: ['Marrone', '#5a3822'], black: ['Nera', '#000000']
@@ -16,7 +16,7 @@ function toLab(r, g, b) {
 const labOf = hex => toLab(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
 const delta = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-// percentuali di un pannello (senza loghi); px = area in unità comuni a tutti i pannelli
+// percentuali di un pannello (senza l'area di loghi e scritte); px = area in unità comuni a tutti i pannelli
 function measurePanel(k, belt) {
   const b = boxOf(k), scale = 4, c = document.createElement('canvas');
   c.width = Math.ceil(b[2] * scale); c.height = Math.ceil(b[3] * scale);
@@ -24,13 +24,19 @@ function measurePanel(k, belt) {
   t.setTransform(scale, 0, 0, scale, -b[0] * scale, -b[1] * scale);
   t.save(); t.clip(outlinePath(k));
   t.fillStyle = fabric(t, k); t.fillRect(b[0], b[1], b[2], b[3]);
-  doc.shapes[k].filter(s => s.type !== 'image').forEach(s => paint(t, adapted(s, k)));
+  doc.shapes[k].filter(s => !s.type).forEach(s => paint(t, adapted(s, k)));
   t.restore();
   const data = t.getImageData(0, 0, c.width, c.height).data;
+  // loghi e scritte: la loro area non entra nel conteggio (né il loro colore né il tessuto sotto)
+  const m = document.createElement('canvas'); m.width = c.width; m.height = c.height;
+  const mt = m.getContext('2d', { willReadFrequently: true });
+  mt.setTransform(scale, 0, 0, scale, -b[0] * scale, -b[1] * scale);
+  doc.shapes[k].filter(s => s.type).forEach(s => paint(mt, adapted(s, k)));
+  const logo = mt.getImageData(0, 0, c.width, c.height).data;
   const refs = { black: labOf('#000000'), white: labOf('#ffffff'), belt: labOf(BELTS[belt][1]), red: labOf(RED) };
   const n = { px: 0, black: 0, white: 0, belt: 0, red: 0, other: 0 };
   for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] < 128) continue;
+    if (data[i + 3] < 128 || logo[i + 3] > 20) continue;
     const lab = toLab(data[i], data[i + 1], data[i + 2]);
     let best = 'other', bd = MATCH;
     // il colore della cintura vince sui vicini (es. grigio medio vicino al nero)
