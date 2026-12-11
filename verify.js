@@ -85,8 +85,10 @@ function showVerify() {
   const box = $('verifyLines'); box.innerHTML = '';
   for (const r of list) el('p', null, box).textContent = (r.ok ? '✓ ' : '✗ ') + r.text;
   const table = $('verifyTable'); table.innerHTML = '';
-  const cols = belt === 'black' ? [['black', 'Nero']] : belt === 'white' ? [['white', 'Bianco']]
-    : [['black', 'Nero'], ['white', 'Bianco'], ['belt', 'Colore cintura']];
+  // due sole colonne: il colore base e il colore della cintura
+  const base = belt === 'white' ? 'white' : belt === 'black' ? 'black' : m.all.black >= m.all.white ? 'black' : 'white';
+  const baseName = { black: 'Base nero', white: 'Base bianco' }[base];
+  const cols = ['white', 'black'].includes(belt) ? [[base, baseName]] : [[base, baseName], ['belt', 'Colore cintura']];
   const row = (cells, tag = 'td') => { const r = el('tr', null, table); cells.forEach(t => el(tag, null, r).textContent = t); };
   row(['', ...cols.map(c => c[1])], 'th');
   for (const [name, v] of [['Davanti', m.front], ['Dietro', m.back], ['Totale', m.all]]) row([name, ...cols.map(c => v[c[0]].toFixed(0) + '%')]);
