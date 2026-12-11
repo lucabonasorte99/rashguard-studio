@@ -395,7 +395,14 @@ for (const c of ['#c8102e', '#7a0a1b', '#ffffff', '#000000', '#222326', '#1d4ed8
   b.onclick = () => { $('color').value = c; applyColor(c); };
   $('swatches').append(b, ' ');
 }
-$('base').onchange = () => { snapshot(); doc.base[panel] = $('base').value; delete doc.grad?.[panel]; store(); refresh(); };
+$('allFabric').checked = localStorage.getItem('rashguard-all-fabric') === '1';
+$('allFabric').onchange = () => { localStorage.setItem('rashguard-all-fabric', $('allFabric').checked ? '1' : '0'); if ($('allFabric').checked) $('base').onchange(); };
+// con la spunta "Tutti i tessuti" il colore vale per davanti, dietro e maniche
+$('base').onchange = () => {
+  snapshot();
+  for (const k of $('allFabric').checked ? Object.keys(PANELS) : [panel]) { doc.base[k] = $('base').value; delete doc.grad?.[k]; }
+  store(); refresh(true);
+};
 $('del').onclick = () => { edit((s, l, i) => l.splice(i, 1)); sel = null; };
 $('dup').onclick = () => edit((s, l) => { const c = JSON.parse(JSON.stringify(s)); c.pts.forEach(p => { p.x += 2; p.y += 2; }); l.push(c); sel = c; });
 $('front').onclick = () => edit((s, l, i) => { l.splice(i, 1); l.push(s); });

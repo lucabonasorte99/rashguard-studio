@@ -1,6 +1,6 @@
 // Prima la rete, così gli aggiornamenti arrivano subito; senza internet usa la copia salvata.
-const CACHE = 'rashguard-v27';
-const SCRIPTS = ['model', 'view3d', 'sizes', 'brush', 'app', 'logo', 'copy', 'recolor', 'projects', 'verify', 'extra', 'export', 'install', 'layout'].map(n => n + '.js?v=27');
+const CACHE = 'rashguard-v28';
+const SCRIPTS = ['model', 'view3d', 'sizes', 'brush', 'app', 'logo', 'copy', 'recolor', 'projects', 'verify', 'extra', 'export', 'install', 'layout'].map(n => n + '.js?v=28');
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...SCRIPTS];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
