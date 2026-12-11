@@ -66,26 +66,14 @@ function measureShirt(belt) {
 }
 
 function rules(belt, m) {
-  const pc = v => v.toFixed(0) + '%', out = [], LIMIT = 1; // anche l'1% di un altro colore fa fallire
+  const pc = v => v.toFixed(0) + '%', out = [];
   const views = [['Davanti', m.front], ['Dietro', m.back]];
   const line = (ok, text) => out.push({ ok, text });
-  const other = Math.max(m.all.other, m.front.other, m.back.other);
-  const noOther = (list, allowed) => line(other < LIMIT, `Nessun altro colore oltre a ${allowed} (altri colori: ${other.toFixed(1)}%, il limite è sotto l'1%)`);
-  if (belt === 'white') {
-    for (const [name, v] of views) line(v.white > 50, `${name}: bianco oltre il 50% (ora ${pc(v.white)})`);
-    for (const [name, v] of views) line(v.black < 50, `${name}: nero sotto il 50% (ora ${pc(v.black)})`);
-    noOther(0, 'bianco e nero');
-  } else if (belt === 'black') {
-    for (const [name, v] of views) line(v.black > 50, `${name}: nero oltre il 50% (ora ${pc(v.black)})`);
-    line(m.all.red < 25, `Rosso solo in piccola area (ora ${pc(m.all.red)}; la regola non dà una percentuale)`);
-    line(m.sleeves.every(r => r < 85), `Nessuna manica tutta rossa (maniche: ${m.sleeves.map(pc).join(' e ')} di rosso)`);
-    noOther(0, "nero, bianco e un po' di rosso");
-  } else if (m.all.belt >= 97) {
-    line(true, `Maglia tutta del colore della cintura (${pc(m.all.belt)}): ammesso`);
-  } else {
-    for (const [name, v] of views) line(v.belt >= 10, `${name}: almeno 10% del colore della cintura (ora ${pc(v.belt)})`);
-    noOther(0, 'nero, bianco e colore della cintura');
-  }
+  // si contano solo il colore base e quello della cintura; gli altri colori non vengono valutati
+  if (belt === 'white') for (const [name, v] of views) line(v.white > 50, `${name}: bianco oltre il 50% (ora ${pc(v.white)})`);
+  else if (belt === 'black') for (const [name, v] of views) line(v.black > 50, `${name}: nero oltre il 50% (ora ${pc(v.black)})`);
+  else if (m.all.belt >= 97) line(true, `Maglia tutta del colore della cintura (${pc(m.all.belt)}): ammesso`);
+  else for (const [name, v] of views) line(v.belt >= 10, `${name}: almeno 10% del colore della cintura (ora ${pc(v.belt)})`);
   return out;
 }
 
@@ -97,12 +85,11 @@ function showVerify() {
   const box = $('verifyLines'); box.innerHTML = '';
   for (const r of list) el('p', null, box).textContent = (r.ok ? '✓ ' : '✗ ') + r.text;
   const table = $('verifyTable'); table.innerHTML = '';
-  const cols = belt === 'black' ? [['black', 'Nero'], ['white', 'Bianco'], ['red', 'Rosso'], ['other', 'Altri']]
-    : belt === 'white' ? [['white', 'Bianco'], ['black', 'Nero'], ['other', 'Altri']]
-    : [['black', 'Nero'], ['white', 'Bianco'], ['belt', 'Colore cintura'], ['other', 'Altri']];
+  const cols = belt === 'black' ? [['black', 'Nero']] : belt === 'white' ? [['white', 'Bianco']]
+    : [['black', 'Nero'], ['white', 'Bianco'], ['belt', 'Colore cintura']];
   const row = (cells, tag = 'td') => { const r = el('tr', null, table); cells.forEach(t => el(tag, null, r).textContent = t); };
   row(['', ...cols.map(c => c[1])], 'th');
-  for (const [name, v] of [['Davanti', m.front], ['Dietro', m.back], ['Totale', m.all]]) row([name, ...cols.map(c => (c[0] === 'other' ? v[c[0]].toFixed(1) : v[c[0]].toFixed(0)) + '%')]);
+  for (const [name, v] of [['Davanti', m.front], ['Dietro', m.back], ['Totale', m.all]]) row([name, ...cols.map(c => v[c[0]].toFixed(0) + '%')]);
 }
 
 $('verifyBtn').onclick = () => {
