@@ -61,6 +61,14 @@ input[type=text]{background:#2d3038;color:#eee;border:1px solid #444;border-radi
 #verifyResult.fail{color:#ff6b6b}
 #verifyBox small{color:#9a9ca3;line-height:1.4}
 #verifyTable th,#verifyTable td{padding:4px 10px}
+.home{z-index:9;background:#111215}
+.home h1{font-size:22px}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pcard{background:#2a2c33;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.pcard canvas{width:100%;max-height:150px;object-fit:contain;background:#3a3c42;border-radius:6px}
+.pcard small{color:#9a9ca3}
+.pcard div{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+#copyNote{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f7a3d;color:#fff;padding:10px 16px;border-radius:10px;z-index:10}
 .box p{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .card{height:56px;text-shadow:0 1px 3px #000;font-weight:600}
@@ -158,7 +166,9 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
 </header>
 <nav id="menu" hidden>
   <button id="installBtn" class="on" hidden>Installa app</button>
-  <button id="projectsBtn">Salva / Apri progetti</button>
+  <button id="homeBtn">🏠 Home e progetti</button>
+  <button id="duplicateBtn">⧉ Duplica rashguard</button>
+  <button id="projectsBtn">Salva con nome</button>
   <button id="save">Esporta file</button>
   <label class="b">Apri file<input id="open" type="file" accept=".json" hidden></label>
   <button id="verifyBtn">✓ Verifica ranked IBJJF</button>
@@ -261,11 +271,17 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <p id="recolorPalette"></p>
 </div></div>
 <div id="projectsBox" class="over" hidden><div class="box">
-  <p><b>I miei progetti</b><button id="closeProjects">Chiudi</button></p>
-  <p><input type="text" id="projectName" placeholder="Nome del progetto" aria-label="Nome del progetto"><button id="projectSave" class="on">Salva</button><button id="projectNew">Nuovo vuoto</button></p>
+  <p><b>Salva con nome</b><button id="closeProjects">Chiudi</button></p>
+  <p><input type="text" id="projectName" placeholder="Nome del progetto" aria-label="Nome del progetto"><button id="projectSave" class="on">Salva</button></p>
   <p id="projectSaved"></p>
-  <div id="projectList"></div>
 </div></div>
+<div id="homeBox" class="over home"><div class="box wide">
+  <h1>Rashguard Studio</h1>
+  <p><input type="text" id="homeName" placeholder="Nome del nuovo progetto" aria-label="Nome del nuovo progetto"><button id="homeNew" class="on">+ Nuovo progetto</button><button id="homeContinue" hidden></button></p>
+  <p><b>I tuoi progetti</b><label class="b">Apri un file<input id="homeOpenFile" type="file" accept=".json" hidden></label></p>
+  <div id="homeList" class="projects"></div>
+</div></div>
+<div id="copyNote" hidden></div>
 <div id="verifyBox" class="over" hidden><div class="box">
   <p><b>Verifica ranked IBJJF 2027</b><button id="closeVerify">Chiudi</button></p>
   <p><label>Cintura dell'atleta <select id="verifyBelt"><option value="white">Cintura bianca</option><option value="grey">Grigia</option><option value="yellow">Gialla</option><option value="orange">Arancione</option><option value="green">Verde</option><option value="blue">Blu</option><option value="purple">Viola</option><option value="brown">Marrone</option><option value="black">Nera</option></select></label></p>
@@ -275,19 +291,19 @@ textarea{background:#2d3038;color:#eee;border:1px solid #444;border-radius:8px;p
   <small>Regola 8.1.16 del regolamento IBJJF 2027, no-gi (ibjjf.com/rule-changes-2027/no-gi-uniform, letta l'11/12/2026). Qui si controllano solo il colore base e quello della cintura; gli altri colori non vengono contati. Bianca: bianco oltre il 50%. Nera: nero oltre il 50%. Colorate (grigia-marrone): almeno il 10% del colore della cintura, oppure tutta del colore della cintura. Loghi e scritte non vengono contati, nemmeno l'area che coprono. Le maniche contano per metà da davanti e da dietro. Misura indicativa sullo schermo: ultima parola all'arbitro e al regolamento aggiornato.</small>
 </div></div>
 <aside id="layersPanel" hidden><b>Livelli</b><div id="layerList"></div></aside>
-<script src="model.js?v=28"></script>
-<script src="view3d.js?v=28"></script>
-<script src="sizes.js?v=28"></script>
-<script src="brush.js?v=28"></script>
-<script src="app.js?v=28"></script>
-<script src="extra.js?v=28"></script>
-<script src="logo.js?v=28"></script>
-<script src="copy.js?v=28"></script>
-<script src="recolor.js?v=28"></script>
-<script src="projects.js?v=28"></script>
-<script src="verify.js?v=28"></script>
-<script src="export.js?v=28"></script>
-<script src="install.js?v=28"></script>
-<script src="layout.js?v=28"></script>
+<script src="model.js?v=29"></script>
+<script src="view3d.js?v=29"></script>
+<script src="sizes.js?v=29"></script>
+<script src="brush.js?v=29"></script>
+<script src="app.js?v=29"></script>
+<script src="extra.js?v=29"></script>
+<script src="logo.js?v=29"></script>
+<script src="copy.js?v=29"></script>
+<script src="recolor.js?v=29"></script>
+<script src="projects.js?v=29"></script>
+<script src="verify.js?v=29"></script>
+<script src="export.js?v=29"></script>
+<script src="install.js?v=29"></script>
+<script src="layout.js?v=29"></script>
 </body>
 </html>

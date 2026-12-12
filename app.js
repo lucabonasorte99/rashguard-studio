@@ -205,6 +205,7 @@ function fit() {
 // ---------- storia e salvataggio ----------
 let warned = false;
 const store = () => {
+  if (typeof autosaveProject === 'function') autosaveProject();
   try { localStorage.setItem(KEY, JSON.stringify(doc)); }
   catch (e) { if (!warned) { warned = true; alert('Memoria del browser piena: il salvataggio automatico è fermo. Usa "Esporta file" dal menu.'); } }
 };
